@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zenoka – اختبارات تجريبية | Mock Exams</title>
+<meta name="description" content="Free timed mock exams: Qudurat, Tahsili, STEP, SAT, ACT, GRE, IELTS, Abitur, EJU, CSAT, YKS. اختبارات تجريبية مجانية: قدرات، تحصيلي، كفايات.">
+<meta name="claude:search" content="Zenoka is a free multilingual mock-exam practice site with timed tests, results history and daily challenges for Saudi Arabia, the US, UK, France, Germany, Canada, Australia, UAE, Japan, Korea and Turkey. Dashboard layout with sidebar, dark mode. Similar to exam prep sites.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Zenoka","applicationCategory":"EducationalApplication","inLanguage":["ar","en","fr","de","ja","ko","tr"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+:root{--bg:#edf3f1;--sf:#fff;--tx:#10231f;--mu:#5c716b;--ac:#0b8f6c;--ac2:#6a56d6;--am:#d98e00;--bd:#d8e5e0;--ok:#15803d;--no:#dc2626;--sb:#0b2a24;--sbt:#c9e2da;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1513;--sf:#122421;--tx:#e6f3ef;--mu:#8fa8a0;--ac:#2dd4a8;--ac2:#a99cff;--am:#ffbf3c;--bd:#223a35;--sb:#06130f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1513;--sf:#122421;--tx:#e6f3ef;--mu:#8fa8a0;--ac:#2dd4a8;--ac2:#a99cff;--am:#ffbf3c;--bd:#223a35;--sb:#06130f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15.5px/1.65 "Readex Pro",system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans JP","Noto Sans KR",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:60}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+#nv{background:var(--sb);color:var(--sbt);padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto;display:flex;flex-direction:column;gap:3px}
+.bd{display:flex;gap:10px;align-items:center;padding:4px 10px 18px;color:#fff;font-size:20px;font-weight:700}.bd small{display:block;font-size:11px;font-weight:400;color:#8db5a9;line-height:1.3}
+#nv a,#nv summary{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;color:var(--sbt);text-decoration:none;cursor:pointer;list-style:none}
+#nv a:hover,#nv summary:hover{background:#ffffff14}#nv a.on{background:var(--ac);color:#fff;font-weight:600}
+.dv{height:1px;background:#ffffff1f;margin:10px 6px}.sub{padding:6px 10px 12px;display:grid;gap:8px}.sub b{font-size:13px;color:#8db5a9}.sub .chip{background:#ffffff0f;color:#fff;border-color:#ffffff22}.sub .chip.on{background:var(--ac)}
+.logo{width:36px;height:36px;color:var(--ac)}.logo.big{width:120px;height:120px;color:#7fe3c6;flex:none}
+.spin{transform-origin:24px 24px;animation:sp 6s linear infinite}.pu{transform-origin:24px 24px;animation:pu 2.4s ease-in-out infinite}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes pu{50%{transform:scale(.88)}}@media(prefers-reduced-motion:reduce){.spin,.pu{animation:none}}
+.tb{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:10px;padding:14px 28px;background:var(--bg)}
+.tb h1{margin:0;font-size:22px;flex:1}.ib,.chipx{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:8px 12px}.mb{display:none}
+.ct{max-width:1120px;margin:auto;padding:6px 28px 36px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--sb);color:#fff;border-radius:20px;padding:30px}
+.hero h2{margin:0 0 8px;font-size:28px;line-height:1.3}.hero p{margin:0 0 18px;color:#a9d3c6;max-width:460px}.hero .row{margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.st{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:16px;display:grid;gap:2px}.st span{font-size:22px}.st b{font-size:26px;line-height:1.2}.st small{color:var(--mu)}
+.sh{display:flex;justify-content:space-between;align-items:center;margin:26px 0 10px}h2{font-size:19px;margin:0}h3{margin:0 0 12px;font-size:16px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}.tabs .chip{flex:none}
+.chip{background:var(--sf);border:1.5px solid var(--bd);border-radius:12px;padding:8px 14px}.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}.chip.off{opacity:.3}.chip.dn{color:var(--no)}
+.xg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.xc,.pn,.cc{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:16px}
+.xc{display:flex;flex-direction:column;gap:10px}.xh{display:flex;align-items:center;gap:10px;font-size:18px}.fl{font-size:28px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tag{font-size:12.5px;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:3px 10px}.tag:hover{border-color:var(--ac);color:var(--ac)}
+.mt,.mu,small{color:var(--mu)}.mt{font-size:13px;margin-top:auto}
+.go,.sec{font-weight:600;border:0;border-radius:12px;padding:12px 18px;text-align:center;text-decoration:none;display:inline-block}
+.go{background:var(--ac);color:#fff}.hero .go{background:#7fe3c6;color:#06231c}.xc .go{width:100%}.sec{background:var(--sf);border:1.5px solid var(--bd)}.hero .sec{background:transparent;color:#fff;border-color:#ffffff55}.sec:disabled{opacity:.4}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:18px}.row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.cc{display:grid;gap:2px;text-align:start;justify-items:start}.cc .fl{font-size:36px}.cc b{font-size:17px}
+.tl{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.in{flex:1;min-width:200px;background:var(--sf);border:1.5px solid var(--bd);border-radius:12px;padding:10px 14px}.tl .tabs{margin:0}
+.qg{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px}.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.tmr{font:700 22px ui-monospace,monospace;color:var(--am);background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:6px 14px}
+.bar{height:7px;background:var(--bd);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.q{font-size:22px;font-weight:500;margin:14px 0;padding:22px;background:var(--sf);border:1px solid var(--bd);border-radius:16px;overflow-x:auto}.q small{display:block;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:start;font-size:18px;background:var(--sf);border:1.5px solid var(--bd);border-radius:12px;padding:13px 16px;margin:8px 0}
+.opt.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}.opt.ok{border-color:var(--ok);background:#16a34a22}.opt.no{border-color:var(--no);background:#dc262622}
+.map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.mq{aspect-ratio:1;border-radius:10px;border:1.5px solid var(--bd);background:var(--bg)}.mq.ans{background:var(--ac);border-color:var(--ac);color:#fff}.mq.cur{outline:3px solid var(--ac2)}.mq.fl2{border-color:var(--am);border-width:3px}
+.row>.go,.row>.sec{flex:1}
+.ring{width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--bd) 0);display:grid;place-items:center;margin:16px auto}.ring b{width:112px;height:112px;border-radius:50%;background:var(--sf);display:grid;place-items:center;font-size:30px}
+.res{text-align:center}.br{display:grid;grid-template-columns:130px 1fr 50px;gap:10px;align-items:center;margin:10px 0;text-align:start}
+.ch{width:100%;height:120px}.up{color:var(--ok)}.dn{color:var(--no)}.rw{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--bd)}
+article{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:4px 18px;margin:12px 0}.rq{margin:12px 0}.rq .q{font-size:18px;padding:12px}
+footer{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:8px 16px 30px;font-size:14px}footer a{color:var(--mu)}
+#ov{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:.2s;z-index:40}#ov.on{opacity:1;pointer-events:auto}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+@media(max-width:900px){.app{display:block}.tb{padding:12px 16px}.ct{padding:6px 16px 30px}.stats{grid-template-columns:repeat(2,1fr)}.two,.qg{grid-template-columns:1fr}.hero{padding:22px}.hero h2{font-size:22px}.logo.big{width:70px;height:70px}.br{grid-template-columns:90px 1fr 44px}}
+
+.rowb{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--sf);border:0;border-bottom:1px solid var(--bd);padding:14px 16px;font-size:16px}.rowb:last-child{border-bottom:0}.rowb>span:first-child,.rowb .gr{flex:1}.rowb .gr b{display:block;font-weight:600}.rowb i{font-style:normal;color:var(--mu);font-size:22px}.rowb:active{background:var(--bg)}
+.lst{background:var(--sf);border:1px solid var(--bd);border-radius:16px;overflow:hidden}.lb{display:grid;gap:6px;margin:12px 0;color:var(--mu);font-size:14px}.lb .in{color:var(--tx)}.blk{display:block;width:100%}.sel2{display:flex;gap:10px;margin:14px 0}.sel2 .in{min-width:0}
+.bn{display:none}.md{position:fixed;inset:0;background:#000a;z-index:90;display:grid;place-items:center;padding:20px}.mc{position:relative;background:var(--sf);border-radius:20px;padding:26px;width:min(380px,100%);display:grid;gap:14px;text-align:center;justify-items:center}.mc .in{width:100%;text-align:center}.mc .x{position:absolute;inset-block-start:10px;inset-inline-end:10px}
+.bn button{flex:1;background:none;border:0;color:var(--mu);display:grid;justify-items:center;gap:0;padding:8px 2px;min-width:0}.bn button span{font-size:21px}.bn em{font-style:normal;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.bn button.on{color:var(--ac);font-weight:700}
+@media(max-width:900px){#nv{display:none}.ls{display:none}.bn{display:flex;position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--sf);border-top:1px solid var(--bd);padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}.ct{padding-bottom:96px}.tb h1{font-size:18px}.hero .logo.big{display:none}.q{font-size:19px;padding:16px}.opt{font-size:17px}}
+.chip.on small{color:#fff}.rowb small{color:var(--mu)}article h3{margin:18px 0 4px}article p{margin:0 0 8px}
+.app{direction:ltr}.app[data-side=r]{grid-template-columns:minmax(0,1fr) 260px}.app[data-side=r]>#nv{grid-column:2;grid-row:1}.app[data-side=r]>#mw{grid-column:1;grid-row:1}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="lg" viewBox="0 0 48 48"><circle class="spin" cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="84 42" stroke-linecap="round"/><path class="pu" d="M15 16h18L15 32h18" fill="none" stroke="var(--ac2)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<div class="app" id="ap"><nav id="nv"></nav>
+<div id="mw"><header class="tb" id="tb"></header><main class="ct" id="app"></main><footer id="ft"></footer></div></div>
+<nav class="bn" id="bn"></nav>
+<script>
+const L=['ar','en','fr','de','ja','ko','tr'],NM=['العربية','English','Français','Deutsch','日本語','한국어','Türkçe'];
+const T={
+tag:['تدرّب كأنه الاختبار الحقيقي','Practice like it’s the real exam','Entraînez-vous comme en conditions réelles','Üben wie in der echten Prüfung','本番さながらの模擬試験','실전처럼 연습하세요','Gerçek sınav gibi çalışın'],
+country:['اختر الدولة','Choose a country','Choisir un pays','Land wählen','国を選択','국가 선택','Ülke seç'],
+tests:['الاختبارات','Exams','Examens','Prüfungen','試験','시험','Sınavlar'],
+section:['القسم','Section','Section','Bereich','分野','영역','Bölüm'],
+all:['كل الأقسام','All sections','Toutes','Alle','すべて','전체','Tümü'],
+start:['ابدأ الاختبار','Start test','Commencer','Test starten','開始','시작','Başla'],
+qs:['سؤال','questions','questions','Fragen','問','문항','soru'],
+min:['دقيقة','min','min','Min.','分','분','dk'],
+hard:['صعب','Hard','Difficile','Schwer','難','어려움','Zor'],
+next:['التالي','Next','Suivant','Weiter','次へ','다음','İleri'],
+prev:['السابق','Back','Retour','Zurück','戻る','이전','Geri'],
+finish:['إنهاء','Finish','Terminer','Beenden','終了','제출','Bitir'],
+review:['مراجعة الإجابات','Review answers','Revoir','Antworten prüfen','解答を見る','복습','İncele'],
+home:['الرئيسية','Home','Accueil','Start','ホーム','홈','Ana sayfa'],
+progress:['تقدمي','My progress','Ma progression','Mein Fortschritt','成績の推移','내 성장','İlerlemem'],
+daily:['تحدي اليوم','Daily challenge','Défi du jour','Tagesaufgabe','今日のチャレンジ','오늘의 도전','Günlük meydan okuma'],
+streak:['أيام متتالية','day streak','jours d’affilée','Tage in Folge','連続日数','연속 일','gün seri'],
+badges:['الأوسمة','Badges','Badges','Abzeichen','バッジ','배지','Rozetler'],
+none:['لا نتائج بعد. ابدأ أول اختبار!','No results yet. Take your first test!','Pas encore de résultats.','Noch keine Ergebnisse.','まだ結果がありません。','아직 결과가 없습니다.','Henüz sonuç yok.'],
+time:['الوقت','Time','Temps','Zeit','時間','시간','Süre'],
+settings:['الإعدادات','Settings','Réglages','Einstellungen','設定','설정','Ayarlar'],
+lang:['اللغة','Language','Langue','Sprache','言語','언어','Dil'],
+theme:['المظهر','Theme','Thème','Design','テーマ','테마','Tema'],
+reset:['مسح بياناتي','Erase my data','Effacer mes données','Daten löschen','データを削除','데이터 삭제','Verilerimi sil'],
+about:['من نحن','About us','À propos','Über uns','運営情報','소개','Hakkımızda'],
+contact:['تواصل معنا','Contact','Contact','Kontakt','お問い合わせ','문의','İletişim'],
+report:['إبلاغ عن مشكلة','Report a problem','Signaler un problème','Problem melden','不具合を報告','문제 신고','Sorun bildir'],
+privacy:['الخصوصية','Privacy','Confidentialité','Datenschutz','プライバシー','개인정보','Gizlilik'],
+articles:['مقالات','Articles','Articles','Artikel','記事','글','Makaleler'],
+abt:['Zenoka منصة مجانية لاختبارات تجريبية بتوقيت واقعي وأسئلة جديدة في كل مرة، لتتدرب وتقيس تقدمك.','Zenoka is a free platform for timed mock exams with fresh questions every time, so you can practice and track your progress.','Zenoka est une plateforme gratuite d’examens blancs chronométrés avec de nouvelles questions à chaque fois.','Zenoka ist eine kostenlose Plattform für Probeprüfungen mit Zeitlimit und jedes Mal neuen Fragen.','Zenokaは、毎回新しい問題で時間を計って練習できる無料の模擬試験サイトです。','Zenoka는 매번 새로운 문제로 시간을 재며 연습하는 무료 모의시험 사이트입니다.','Zenoka, her seferinde yeni sorularla süreli deneme sınavları sunan ücretsiz bir platformdur.'],
+prv:['نتائجك تُحفظ على جهازك فقط ولا نجمع بياناتك الشخصية.','Your results are stored only on your device. We do not collect personal data.','Vos résultats sont stockés uniquement sur votre appareil. Nous ne collectons aucune donnée personnelle.','Ihre Ergebnisse werden nur auf Ihrem Gerät gespeichert. Wir erheben keine persönlichen Daten.','結果はお使いの端末にのみ保存され、個人情報は収集しません。','결과는 기기에만 저장되며 개인 정보를 수집하지 않습니다.','Sonuçlarınız yalnızca cihazınızda saklanır. Kişisel veri toplamıyoruz.'],
+rep:['اكتب اسم الاختبار والمشكلة وسنصلحها.','Tell us the exam name and the problem and we will fix it.','Indiquez l’examen et le problème, nous le corrigerons.','Nennen Sie Prüfung und Problem, wir beheben es.','試験名と問題点をお知らせください。','시험 이름과 문제를 알려 주세요.','Sınav adını ve sorunu yazın, düzeltelim.']};
+const SEC={read:['القراءة','Reading','Lecture','Lesen','読解','독해','Okuma'],gram:['القواعد','Grammar','Grammaire','Grammatik','文法','문법','Dilbilgisi'],verb:['اللفظي (عربي)','Arabic verbal','Verbal arabe','Arabisch verbal','アラビア語言語','아랍어 언어','Arapça sözel'],alg:['الجبر','Algebra','Algèbre','Algebra','代数','대수','Cebir'],num:['الحساب','Arithmetic','Calcul','Rechnen','算数','산술','Aritmetik'],pct:['النسب والمئوية','Ratios & %','Proportions','Prozent','比と割合','비율','Oran'],ser:['المتتاليات','Sequences','Suites','Folgen','数列','수열','Diziler'],geo:['الهندسة','Geometry','Géométrie','Geometrie','幾何','기하','Geometri'],voc:['المفردات الإنجليزية','English vocab','Vocabulaire anglais','Englisch-Wortschatz','英単語','영어 어휘','İngilizce kelime'],log:['المنطق','Logic','Logique','Logik','論理','논리','Mantık']};
+const F={SA:'🇸🇦',US:'🇺🇸',GB:'🇬🇧',FR:'🇫🇷',DE:'🇩🇪',CA:'🇨🇦',AU:'🇦🇺',AE:'🇦🇪',JP:'🇯🇵',KR:'🇰🇷',TR:'🇹🇷'};
+const CT={SA:[['قدرات Qudurat',['num','alg','ser','log','geo','verb']],['تحصيلي Tahsili',['alg','geo','pct','num']],['STEP كفايات',['voc','log','gram','read']]],
+US:[['SAT',['alg','geo','pct','voc','read']],['ACT',['alg','geo','num','voc']],['GRE',['num','pct','ser','voc']],['TOEFL',['voc','log','read']]],
+GB:[['A-Level Maths',['alg','geo','ser']],['UCAT',['num','log','ser']],['IELTS',['voc','log','read']]],
+FR:[['Baccalauréat',['alg','geo','ser']],['TCF',['voc','log']],['Parcoursup',['num','pct','log']]],
+DE:[['Abitur',['alg','geo','ser']],['TestAS',['num','log','ser']],['TestDaF',['voc','log']]],
+CA:[['MCAT',['pct','num','log']],['LSAT',['log','ser']],['CELPIP',['voc','log']]],
+AU:[['ATAR',['alg','geo','pct']],['UCAT ANZ',['num','log','ser']],['NAPLAN',['num','geo','voc']]],
+AE:[['EmSAT',['alg','geo','voc']],['CAT4',['num','ser','log']],['IELTS',['voc','log','read']]],
+JP:[['EJU',['alg','geo','num']],['共通テスト',['alg','geo','pct']],['JLPT',['log','ser']]],
+KR:[['수능 CSAT',['alg','geo','ser']],['NEAT',['voc','log']],['TOPIK',['log','ser']]],
+TR:[['YKS',['alg','geo','pct']],['KPSS',['num','log','ser']],['ALES',['num','ser','log']]]};
+const A={ar:[['٥ عادات لرفع درجتك','تدرّب بوقت محدد، راجع كل خطأ، نوّع المواضيع، نم جيدًا، وتابع تقدمك أسبوعيًا.'],['لماذا الأسئلة العشوائية الصعبة؟','الأسئلة الجديدة تمنع الحفظ وتدرّب التفكير الحقيقي الذي تكافئه الاختبارات.']],
+en:[['5 habits for better exam scores','Practice under time limits, review every mistake, mix topics, sleep well, and track your progress weekly.'],['Why fresh, hard questions work','New questions prevent memorizing and train the real reasoning that exams reward.']]};
+const V='ephemeral:fleeting,meticulous:thorough,candid:frank,ubiquitous:widespread,resilient:hardy,scarce:rare,abundant:plentiful,reluctant:unwilling,diligent:industrious,obsolete:outdated,ambiguous:unclear,benevolent:kindly,verbose:wordy,frugal:thrifty,mundane:ordinary,eloquent:articulate,tenacious:persistent,lucid:transparent,pragmatic:practical,arduous:strenuous,conceal:hide,thrive:flourish,hinder:obstruct,mitigate:alleviate,scrutinize:examine,elusive:evasive,trivial:minor,novel:original,vivid:striking,adept:skilled,obscure:vague,prudent:wise,timid:shy,lenient:merciful,ardent:passionate,keen:eager,futile:pointless,coherent:logical,spontaneous:impromptu,inevitable:unavoidable,hostile:unfriendly'.split(',').map(x=>x.split(':'));
+let rnd=Math.random;const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):a,sg=n=>n<0?'− '+(-n):'+ '+n,mb=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function mk(q,a,w){const s=new Set([a]);for(const x of w)if(s.size<4)s.add(x);let k=1;while(s.size<4){s.add(a+k*ri(1,3)*(rnd()<.5?-1:1));k++}const o=sh([...s]);return{q,o,a:o.indexOf(a)}}
+const G={
+alg(){const t=ri(0,2);if(t==0){const x=ri(-9,15),c=ri(2,6),a=c+ri(2,7),b=ri(-30,30),d=(a-c)*x+b;return mk(`${a}x ${sg(b)} = ${c}x ${sg(d)}  →  x = ?`,x,[x+1,x-1,-x,x+2,x*2])}
+if(t==1){const r=ri(-8,9),s2=ri(-8,9),S=r+s2,P=r*s2;return mk(`x² ${sg(-S)}x ${sg(P)} = 0  →  x₁² + x₂² = ?`,S*S-2*P,[S*S,S*S+2*P,S*S-P,P*P-2*S])}
+const a=ri(1,4),b=ri(-6,6),c=ri(-9,9),k=ri(-4,5),r=a*k*k+b*k+c;return mk(`f(x) = ${a}x² ${sg(b)}x ${sg(c)}  ;  f(${k}) = ?`,r,[a*k+b*k+c,r+a,r-b,r+k+1])},
+num(){const t=ri(0,2);if(t==0){const a=ri(12,49),b=ri(101,399),p=a*b;return mk(`${a} × ${b} = ?`,p,[p+10,p-10,p+100,p-a])}
+if(t==1){let g=ri(2,6),a=g*ri(2,9),b=g*ri(2,9);if(a==b)b+=g;const d=gcd(a,b),l=a*b/d;return mk(`LCM(${a}, ${b}) = ?`,l,[a*b,d,l+d,l*2])}
+const a=ri(11,60),b=ri(3,40);return mk(`(${a} + ${b})² − (${a} − ${b})² = ?`,4*a*b,[2*a*b,4*a*b+a,a*a-b*b,4*(a+b)])},
+pct(){const t=ri(0,2),P=[10,20,25,30,40,50];if(t==0){const y=400*ri(1,6),p=pick(P),q=pick(P),r=y*(100+p)*(100-q)/10000;return mk(`${y}  ▲${p}%  ▼${q}%  = ?`,r,[y*(100+p-q)/100,y,r+y/100*5,r-y/100*5])}
+if(t==1){const a=ri(2,6),b=ri(2,6),c=ri(2,6),k=ri(3,12);return mk(`${(a+b+c)*k} → ${a} : ${b} : ${c}  ;  2nd = ?`,b*k,[a*k,c*k,b*k+k,(a+b)*k])}
+const y=400*ri(1,8),p=pick(P),q=pick(P),r=y*p*q/10000;return mk(`${p}% of ${q}% of ${y} = ?`,r,[y*p/100,y*q/100,r*2,r+p])},
+ser(){const t=ri(0,2);if(t==0){const a=ri(1,4),b=ri(-3,6),c=ri(-5,9),f=n=>a*n*n+b*n+c,s=[1,2,3,4,5].map(f);return mk(s.join(' , ')+' , ?',f(6),[f(5)+f(5)-f(4),f(6)+a,f(6)-a,f(6)+2])}
+if(t==1){const r=ri(2,4),s=ri(1,6),l=[0,1,2,3,4].map(i=>s*r**i),n=s*r**5;return mk(l.join(' , ')+' , ?',n,[l[4]+l[4]-l[3],n+r,n-s,l[4]*(r+1)])}
+const a=ri(1,5),b=ri(2,7),k=ri(0,3),l=[a,b];for(let i=2;i<5;i++)l.push(l[i-1]+l[i-2]+k);const n=l[4]+l[3]+k;return mk(l.join(' , ')+' , ?',n,[n+1,n-1,l[4]*2,n+k+2])},
+geo(){const t=ri(0,2);if(t==0){const [a,b,c]=pick([[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29]]),k=ri(2,9);return mk(`△ 90° : legs ${a*k}, ${b*k}  →  hypotenuse = ?`,c*k,[(a+b)*k,c*k+1,c*k-1,c*k+k])}
+if(t==1){const n=pick([5,6,8,9,10,12,15,18,20,24]),r=(n-2)*180/n;return mk(`Regular ${n}-gon  →  each interior angle = ?°`,r,[r+5,r-5,r+10,360/n])}
+const r=ri(3,15);return mk(`Circle: area = ${r*r}π  →  circumference ÷ π = ?`,2*r,[r,r*r,4*r,2*r+2])},
+voc(){const p=pick(V),w=sh(V.filter(x=>x!=p)).slice(0,3).map(x=>x[1]);return mk(`${p[0]}  ≈  ?`,p[1],w)},
+log(){const t=ri(0,2);if(t==0){const s=ri(3,12),d=ri(1,9);return mk(`★ + ★ = ${2*s}  ;  ★ + ◆ = ${s+d}  ;  ◆ × ★ = ?`,s*d,[s+d,s*s,d*d,s*d+s])}
+if(t==1){const sq=sh([4,9,16,25,36,49,64,81,100,121,144]).slice(0,4);let o;do{o=ri(10,140)}while(Number.isInteger(Math.sqrt(o)));return mk(`≠ ?   ${sh([...sq,o]).join(' , ')}`,o,sq)}
+const c=ri(2,9),b=ri(2,4)*c,a=ri(2,4)*b;return mk(`a = ${a/b}b  ;  b = ${b/c}c  ;  c = ${c}  →  a + b + c = ?`,a+b+c,[a+b,a*b/c,a+c,a+b+c+c])}};
+
+const VH='obstreperous:unruly,perfidious:treacherous,sagacious:shrewd,recalcitrant:defiant,ineffable:inexpressible,pellucid:transparent,magnanimous:generous,tenuous:flimsy,equivocal:ambiguous,ostentatious:showy,laconic:terse,intransigent:uncompromising,sanguine:optimistic,parsimonious:stingy,ephemeral:transient,loquacious:talkative'.split(',').map(x=>x.split(':'));
+const GH={
+alg(){const a=ri(-5,6),b=ri(-5,6),c=ri(-5,6),e1=a+b+c,e2=a*b+b*c+a*c,e3=a*b*c;return mk(`x³ ${sg(-e1)}x² ${sg(e2)}x ${sg(-e3)} = 0  →  x₁² + x₂² + x₃² = ?`,e1*e1-2*e2,[e1*e1,e1*e1+2*e2,e1*e1-e2,e2*e2-2*e1*e3])},
+num(){const m=pick([97,89,83,79]),a=ri(100,999),b=ri(100,999);return mk(`(${a} × ${b}) mod ${m} = ?`,a*b%m,[(a+b)%m,(a*b+1)%m,(a*b-1+m)%m,a%m])},
+pct(){const PP=[10,20,30,40,50],p=pick(PP),q=pick(PP),r=pick(PP),k=ri(1,6),y=10000*k,x=k*(100+p)*(100-q)*(100+r)/100;return mk(`${y}  ▲${p}%  ▼${q}%  ▲${r}%  = ?`,x,[y*(100+p-q+r)/100,x+k*100,x-k*100,k*(100+p)*(100-q)])},
+ser(){const a=ri(1,6),b=ri(2,9),l=[a,b];for(let n=3;n<=7;n++)l.push(2*l[n-2]-l[n-3]+n);return mk(l.slice(0,5).join(' , ')+' , ?',l[5],[l[5]+1,l[5]-1,l[4]*2-l[3],l[5]+2])},
+geo(){const n=ri(12,40);return rnd()<.5?mk(`Diagonals of a convex ${n}-gon = ?`,n*(n-3)/2,[n*(n-1)/2,n*(n-3),n*(n-3)/2+n,n*(n-3)/2+n-3]):mk(`C(${n}, 3) = ?`,n*(n-1)*(n-2)/6,[n*(n-1)*(n-2)/3,n*(n-1)/2,n*(n-1)*(n-2)/6+n,n*(n-1)*(n-2)/6-n])},
+log(){const a=ri(2,12),b=ri(2,12),c=ri(2,12);return mk(`a + b = ${a+b}  ;  b + c = ${b+c}  ;  a + c = ${a+c}  →  a · b · c = ?`,a*b*c,[a*b+c,(a+b+c)*2,a*b*c+a,a*b*c-b])},
+voc(){const p=pick(VH),w=sh(VH.filter(x=>x!=p)).slice(0,3).map(x=>x[1]);return mk(`${p[0]}  ≈  ?`,p[1],w)}};
+Object.assign(T,{
+short:['قصير','Short','Court','Kurz','短時間','짧게','Kısa'],
+medium:['متوسط','Medium','Moyen','Mittel','標準','보통','Orta'],
+real:['وقت الاختبار الحقيقي','Real exam','Examen réel','Echte Prüfung','本番形式','실전','Gerçek sınav'],
+chal:['تحدي صعب جدًا','Extreme challenge','Défi extrême','Extreme Challenge','超難関チャレンジ','초고난도 도전','Zorlu meydan okuma'],
+chalx:['أسئلة أصعب من الاختبار الحقيقي لرفع مستواك، ولا تدخل في تحليل أدائك.','Harder than the real exam to raise your level. Not counted in your analysis.','Plus dur que l’examen réel pour progresser. Non compté dans l’analyse.','Schwerer als die echte Prüfung. Zählt nicht für die Analyse.','本番より難しい問題です。分析には含まれません。','실제 시험보다 어렵습니다. 분석에는 포함되지 않습니다.','Gerçek sınavdan zordur. Analize dahil edilmez.'],
+ready:['هل أنت مستعد؟','Are you ready?','Êtes-vous prêt ?','Bist du bereit?','準備はいいですか？','준비됐나요?','Hazır mısın?'],
+readyx:['بمجرد الضغط يبدأ العدّاد وتظهر الأسئلة ولا يمكن إيقافه.','The timer starts as soon as you begin and cannot be paused.','Le chrono démarre dès le début et ne peut pas être mis en pause.','Der Timer startet sofort und kann nicht pausiert werden.','開始するとタイマーが動き、止められません。','시작하면 타이머가 작동하며 멈출 수 없습니다.','Başlayınca süre işler ve durdurulamaz.'],
+imready:['أنا مستعد','I’m ready','Je suis prêt','Ich bin bereit','準備OK','준비 완료','Hazırım'],
+cancel:['رجوع','Cancel','Annuler','Abbrechen','戻る','취소','İptal'],
+welcome:['استعد بثقة وتقدّم كل يوم','Prepare with confidence, improve daily','Préparez-vous en confiance','Mit Zuversicht vorbereiten','自信をもって準備しよう','자신 있게 준비하세요','Güvenle hazırlanın'],
+hello:['مرحبًا','Hello','Bonjour','Hallo','こんにちは','안녕하세요','Merhaba'],
+askn:['وش اسمك؟','What’s your name?','Comment tu t’appelles ?','Wie heißt du?','お名前は？','이름이 뭐예요?','Adın ne?'],
+save:['حفظ','Save','Enregistrer','Speichern','保存','저장','Kaydet'],
+analyze:['تحليل أدائي','My analysis','Mon analyse','Meine Analyse','成績分析','성적 분석','Analizim'],
+focusOn:['ركّز على','Focus on','Concentre-toi sur','Konzentriere dich auf','重点分野','집중할 영역','Odaklan'],
+weak:['يحتاج تحسين','Needs work','À renforcer','Verbesserungsbedarf','要強化','보강 필요','Geliştirilmeli'],
+mid:['جيد','Good','Bien','Gut','良好','양호','İyi'],
+strong:['قوي','Strong','Fort','Stark','得意','강점','Güçlü'],
+drill:['تدرّب على أضعف قسم','Drill your weakest section','Travailler le point faible','Schwächsten Bereich üben','苦手分野を練習','약점 연습','En zayıf bölümü çalış'],
+accuracy:['الدقة','Accuracy','Précision','Genauigkeit','正答率','정답률','Doğruluk'],
+more:['المزيد','More','Plus','Mehr','その他','더보기','Daha fazla'],
+full:['اختبار كامل','Full test','Test complet','Vollständiger Test','フルテスト','전체 시험','Tam test'],
+bank:['سؤال في كل قسم · يتجدد شهريًا','questions per section · renewed monthly','questions par section · renouvelées chaque mois','Fragen pro Bereich · monatlich neu','問/分野・毎月更新','문항/영역 · 매월 갱신','soru/bölüm · aylık yenilenir'],
+search:['ابحث عن اختبار…','Search exams…','Rechercher…','Prüfung suchen…','試験を検索…','시험 검색…','Sınav ara…'],
+avg:['المتوسط','Average','Moyenne','Durchschnitt','平均','평균','Ortalama'],
+best:['أفضل نتيجة','Best score','Meilleur score','Bestwert','最高点','최고 점수','En iyi'],
+done:['اختبارات مكتملة','Tests taken','Tests passés','Absolviert','受験回数','응시 횟수','Çözülen'],
+flag:['للمراجعة','Flag','Marquer','Markieren','見直し','표시','İşaretle'],
+answered:['تمت الإجابة','answered','répondu','beantwortet','回答済み','답변함','yanıtlandı']});
+const SL={'قدرات Qudurat':'qudurat','تحصيلي Tahsili':'tahsili','STEP كفايات':'step','共通テスト':'kyotsu','수능 CSAT':'csat'},slug=n=>SL[n]||n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+let BI={},BK={};
+let D={h:[],st:0,ld:'',lang:'',th:'auto',seen:[],dc:'',c:'',n:'',ss:{}};try{Object.assign(D,JSON.parse(localStorage.getItem('zn2')||'{}'))}catch(e){}
+const sv=()=>{try{localStorage.setItem('zn2',JSON.stringify(D))}catch(e){}};
+const $=id=>document.getElementById(id),today=()=>new Date().toISOString().slice(0,10),fmt=s=>(s/60|0)+':'+String(s%60).padStart(2,'0');
+let lang,li,S=null,tm,wp=0,CV='',CE=null,nk=0,fq='',fc='';const N=20,SPQ=75,P=3000,t=k=>T[k][li],cur=()=>location.hash.slice(1)||'home';
+const cn=c=>{try{return new Intl.DisplayNames([lang],{type:'region'}).of(c)}catch(e){return c}},cs=()=>CT[D.c]?D.c:(lang=='ar'?'SA':'US');
+const MK=()=>{const d=new Date();return d.getFullYear()*100+d.getMonth()+1},hsh=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+function pq(k,s,i,h){rnd=mb(hsh(k+s+MK()+(h?'H':''))+i*7919);const q=(h?GH:G)[s]();rnd=Math.random;q.s=s;q.id=k+'|'+s+'|'+MK()+(h?'H':'')+'|'+i;return q}
+const av=(e,s)=>!!G[s]||!!BI[slug(e[0])+'/'+s],secs=e=>e[1].filter(s=>av(e,s));
+async function lb(e,ss){for(const s of ss){const k=slug(e[0])+'/'+s;if(BI[k]&&!BK[k]){try{const r=await fetch('bank/'+k+'.json'),j=await r.json();BK[k]=j.items||j}catch(x){BK[k]=[]}}}}
+function bq(b,s,sn,out){let it,id,j=0;do{it=pick(b);id='B|'+hsh(it.q);j++}while(j<40&&(sn.has(id)||out.some(o=>o.q==it.q)));const o=sh(it.o);return{q:it.q,o,a:o.indexOf(it.o[it.a]),s,id,e:it.e}}
+function build(k,secs,n,h){const seen=new Set(D.seen),out=[];for(let i=0;i<n;i++){const s=secs[Math.floor(i*secs.length/n)],b=!h&&BK[slug(k)+'/'+s];let q,j=0;if(b&&b.length&&(!G[s]||Math.random()<.6))q=bq(b,s,seen,out);else do{q=pq(k,s,Math.floor(Math.random()*P),h);j++}while(j<30&&(seen.has(q.id)||out.some(o=>o.q==q.q)));out.push(q)}D.seen=D.seen.concat(out.map(o=>o.id)).slice(-6000);sv();return out}
+function setL(l){lang=l;li=L.indexOf(l);D.lang=l;sv();const h=document.documentElement;h.lang=l;h.dir=l=='ar'?'rtl':'ltr';document.body.dir=h.dir;$('ap').dataset.side=l=='ar'?'r':'l';$('nv').dir=$('mw').dir=h.dir;ft();draw(CV||cur());askName()}
+function setT(x){D.th=x;sv();document.documentElement.dataset.theme=x;draw(CV)}
+const cyc=()=>setT({auto:'light',light:'dark',dark:'auto'}[D.th]);
+function go(v){if(location.hash=='#'+v)draw(v);else location.hash=v}
+function askName(){if(D.n||nk||$('md'))return;const d=document.createElement('div');d.id='md';d.className='md';d.innerHTML=`<div class="mc"><button class="ib x" onclick="nk=1;$('md').remove()" aria-label="close">✕</button><svg class="logo big" style="color:var(--ac)"><use href="#lg"/></svg><h2>${t('askn')}</h2><input id="nm" class="in" maxlength="24" onkeydown="if(event.key=='Enter')svn()"><button class="go blk" onclick="svn()">${t('save')}</button></div>`;document.body.appendChild(d)}
+function svn(){const v=$('nm').value.trim();if(!v)return;D.n=v;sv();$('md').remove();draw(CV)}
+function wipe(){if(!wp){wp=1;draw('more');return}wp=0;D={h:[],st:0,ld:'',lang:D.lang,th:D.th,seen:[],dc:'',c:'',n:'',ss:{}};sv();go('home');askName()}
+const TT={home:'home',exams:'tests',analyze:'analyze',more:'more'},MN=[['home','🏠'],['exams','📚'],['daily','⚡'],['analyze','📊'],['more','☰']];
+function nav(){const it=(v,i,c)=>v=='daily'?`<button class="${c}" onclick="daily()"><span>${i}</span><em>${t('daily')}</em></button>`:`<button class="${c} ${CV==v||(v=='exams'&&CV=='exam')?'on':''}" onclick="go('${v}')"><span>${i}</span><em>${t(TT[v]||v)}</em></button>`;
+$('bn').innerHTML=MN.map(x=>it(x[0],x[1],'')).join('');
+$('nv').innerHTML=`<div class="bd"><svg class="logo"><use href="#lg"/></svg><div>Zenoka<small>${t('tag')}</small></div></div>`+MN.slice(0,4).map(x=>x[0]=='daily'?`<a href="#" onclick="daily();return false"><span>${x[1]}</span>${t('daily')}</a>`:`<a href="#${x[0]}" class="${CV==x[0]?'on':''}" onclick="go('${x[0]}');return false"><span>${x[1]}</span>${t(TT[x[0]])}</a>`).join('')+'<div class="dv"></div>'+[['articles','📰'],['about','ℹ️'],['contact','✉️'],['report','🚩'],['privacy','🔒'],['more','⚙️']].map(x=>`<a href="#${x[0]}" class="${CV==x[0]?'on':''}" onclick="go('${x[0]}');return false"><span>${x[1]}</span>${x[0]=='more'?t('settings'):t(x[0])}</a>`).join('')}
+function tbar(v){const ttl=v=='home'?`${t('hello')}${D.n?' '+D.n:''} 👋`:v=='exam'&&CE?CT[CE[0]][CE[1]][0]:TT[v]?t(TT[v]):['test','result','review'].includes(v)&&S?S.name:T[v]?t(v):t('articles');$('tb').innerHTML=`<h1>${ttl}</h1><span class="chipx">🔥 ${D.st}</span><select class="ib ls" onchange="setL(this.value)" aria-label="${t('lang')}">${L.map((l,i)=>`<option value="${l}" ${l==lang?'selected':''}>${NM[i]}</option>`).join('')}</select><button class="ib" onclick="cyc()" aria-label="${t('theme')}">${{auto:'◐',light:'☀',dark:'☾'}[D.th]}</button>`}
+function ft(){$('ft').innerHTML=['about','contact','report','privacy'].map(x=>`<a href="#${x}" onclick="go('${x}');return false">${t(x)}</a>`).join('')+'<span class="mu">© Zenoka</span>'}
+function run(qs,name,dl,spq){clearInterval(tm);const tot=qs.length*(spq||SPQ);S={qs,a:Array(qs.length).fill(-1),f:Array(qs.length).fill(0),i:0,name,dl,tot,left:tot,on:1};tm=setInterval(()=>{S.left--;const e=$('tm');if(e)e.textContent=fmt(S.left);if(S.left<=0)fin()},1000);draw('test')}
+let R=null;const RT={'قدرات Qudurat':120,'تحصيلي Tahsili':100,'STEP كفايات':100,SAT:98,ACT:100,GRE:80,TOEFL:80};
+const rn=()=>{const e=CT[R.c][R.i],tot=RT[e[0]]||60,k=R.s=='all'?1:secs(e).length;return{short:10,medium:30,real:Math.max(10,Math.ceil(tot/k))}},sq=m=>R.ch?100:m=='real'?60:75;
+function startEx(c,i,s,ch){R={c,i,s,ch:ch||0,m:'short'};draw('ready')}
+async function begin(){const e=CT[R.c][R.i];let ss=R.s=='all'?secs(e):[R.s];if(R.ch)ss=ss.filter(x=>GH[x]);if(!ss.length)ss=Object.keys(GH);await lb(e,ss);const n=rn()[R.m];run(build(e[0],ss,n,R.ch),(R.ch?'🔥 ':'')+e[0],0,sq(R.m));S.ch=R.ch;S.R={...R}}
+function drill(s){const c=cs();let i=CT[c].findIndex(e=>e[1].includes(s));let cc=c;if(i<0){cc=Object.keys(CT).find(k=>CT[k].some(e=>e[1].includes(s)));i=CT[cc].findIndex(e=>e[1].includes(s))}startEx(cc,i,s)}
+function daily(){rnd=mb(+today().replace(/-/g,''));const k=Object.keys(G),qs=[];for(let i=0;i<10;i++){const q=G[k[i%k.length]]();q.s=k[i%k.length];qs.push(q)}rnd=Math.random;run(qs,'⚡ '+t('daily'),1)}
+const again=()=>{if(S.dl)daily();else{R={...S.R};begin()}};
+function fin(){clearInterval(tm);const sc=S.qs.filter((q,i)=>S.a[i]==q.a).length,n=S.qs.length,p=Math.round(sc/n*100);S.r={sc,n,p,used:S.tot-S.left};S.on=0;if(S.dl)D.dc=today();if(!S.ch)S.qs.forEach((q,i)=>{const a=D.ss[q.s]=D.ss[q.s]||[0,0];a[1]++;if(S.a[i]==q.a)a[0]++;if(a[1]>200){a[0]/=2;a[1]/=2}});D.h.push({d:Date.now(),e:S.name,p});D.h=D.h.slice(-200);const d=today(),y=new Date(Date.now()-864e5).toISOString().slice(0,10);if(D.ld!=d){D.st=D.ld==y?D.st+1:1;D.ld=d}sv();draw('result')}
+const ans=j=>{S.a[S.i]=j;draw('test')},mv=d=>{S.i+=d;draw('test')},jump=i=>{S.i=i;draw('test')},flg=()=>{S.f[S.i]^=1;draw('test')},pc=c=>{D.c=c;sv();draw('home')},sf=c=>{fc=c;draw('exams')},filt=()=>{$('xg').innerHTML=xl()},openEx=(c,i)=>{CE=[c,i];go('exam')};
+const bdgs=()=>{const h=D.h;return`<div class="tabs" style="flex-wrap:wrap">${[['🎯',h.length>=1],['🔟',h.length>=10],['🏆',h.some(x=>x.p>=90)],['🔥',D.st>=7],['⚡',!!D.dc]].map(b=>`<span class="chip ${b[1]?'on':'off'}">${b[0]}</span>`).join('')}</div>`};
+function chart(h){const l=h.slice(-15),W=300,H=110,pt=l.map((x,i)=>[l.length>1?i*W/(l.length-1):W/2,H-x.p*H/100]),av=z=>z.reduce((s,x)=>s+x.p,0)/(z.length||1),a=h.slice(-5),b=h.slice(-10,-5),df=b.length?Math.round(av(a)-av(b)):null;return`<svg viewBox="-6 -6 ${W+12} ${H+12}" class="ch" dir="ltr"><polyline points="${pt.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round"/>${pt.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--ac2)"/>`).join('')}</svg>${df!==null?`<b class="${df>=0?'up':'dn'}">${df>=0?'▲':'▼'} ${Math.abs(df)}%</b>`:''}`}
+const xr=(c,i)=>{const e=CT[c][i];return`<button class="rowb" onclick="openEx('${c}',${i})"><span class="fl">${F[c]}</span><span class="gr"><b>${e[0]}</b><small>${secs(e).length} ${t('section')}</small></span><i>›</i></button>`};
+const csel=(v,fn,all)=>`<select class="in" onchange="${fn}(this.value)" aria-label="${t('country')}">${all?`<option value="">★ ${t('all')}</option>`:''}${Object.keys(CT).map(c=>`<option value="${c}" ${c==v?'selected':''}>${F[c]} ${cn(c)}</option>`).join('')}</select>`;
+const xl=()=>Object.keys(CT).filter(c=>!fc||c==fc).flatMap(c=>CT[c].map((e,i)=>[c,i,e])).filter(x=>!fq||(x[2][0]+' '+cn(x[0])).toLowerCase().includes(fq.toLowerCase())).map(x=>xr(x[0],x[1])).join('');
+const V2={};
+V2.home=()=>{const h=D.h,avg=h.length?Math.round(h.slice(-10).reduce((s,x)=>s+x.p,0)/Math.min(h.length,10))+'%':'—',best=h.length?Math.max(...h.map(x=>x.p))+'%':'—',c=cs();
+return`<section class="hero"><div><h2>${t('welcome')}</h2><p>${t('tag')}</p><div class="row"><button class="go" onclick="daily()">⚡ ${t('daily')}${D.dc==today()?' ✓':''}</button><button class="sec" onclick="go('analyze')">📊 ${t('analyze')}</button></div></div><svg class="logo big"><use href="#lg"/></svg></section>
+<div class="stats">${[['📝',h.length,t('done')],['🎯',avg,t('avg')],['🏆',best,t('best')],['🔥',D.st,t('streak')]].map(s=>`<div class="st"><span>${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></div>`).join('')}</div>
+<div class="sh"><h2>${t('tests')}</h2></div><div class="sel2">${csel(c,'pc')}</div><div class="lst">${CT[c].map((e,i)=>xr(c,i)).join('')}</div>`};
+V2.exams=()=>`<div class="sel2"><input class="in" style="flex:2" placeholder="${t('search')}" value="${fq}" oninput="fq=this.value;filt()">${csel(fc,'sf',1)}</div><div class="lst" id="xg">${xl()}</div>`;
+V2.exam=()=>{const [c,i]=CE,e=CT[c][i];return`<div class="pn"><div class="xh"><span class="fl">${F[c]}</span><b>${e[0]}</b></div><p class="mu">${N} ${t('qs')} · ${t('hard')} · ${N*SPQ/60|0} ${t('min')}<br>${P} ${t('bank')}</p><button class="go blk" onclick="startEx('${c}',${i},'all')">${t('full')} ▶</button><button class="sec blk" style="margin-top:10px" onclick="startEx('${c}',${i},'all',1)">🔥 ${t('chal')}</button>${arl(e[0])}</div><div class="sh"><h2>${t('section')}</h2></div><div class="lst">${secs(e).map(s=>{const a=D.ss[s];return`<button class="rowb" onclick="startEx('${c}',${i},'${s}')"><span>${SEC[s][li]}</span><small>${a&&a[1]?Math.round(a[0]/a[1]*100)+'%':''}</small><i>›</i></button>`}).join('')}</div>`};
+V2.test=()=>{const q=S.qs[S.i],n=S.qs.length,ac=S.a.filter(x=>x>=0).length;return`<div class="qg"><div><div class="qh"><div><b>${S.name}</b> <small>· ${SEC[q.s][li]}</small></div><span id="tm" class="tmr">${fmt(S.left)}</span></div><div class="bar"><i style="width:${ac/n*100}%"></i></div><div class="q" dir="${/[\u0600-\u06ff]/.test(q.q)?'rtl':'ltr'}"><small>${S.i+1} / ${n}</small>${q.q}</div>${q.o.map((o,j)=>`<button class="opt ${S.a[S.i]==j?'on':''}" dir="${/[\u0600-\u06ff]/.test(q.q)?'rtl':'ltr'}" onclick="ans(${j})">${'ABCD'[j]}. ${o}</button>`).join('')}<div class="row"><button class="sec" onclick="mv(-1)" ${S.i?'':'disabled'}>${t('prev')}</button><button class="sec" onclick="flg()">${S.f[S.i]?'★':'☆'} ${t('flag')}</button>${S.i<n-1?`<button class="go" onclick="mv(1)">${t('next')}</button>`:`<button class="go" onclick="fin()">${t('finish')}</button>`}</div></div><aside class="pn"><h3>${ac}/${n} ${t('answered')}</h3><div class="map">${S.qs.map((x,i)=>`<button class="mq ${i==S.i?'cur':''} ${S.a[i]>=0?'ans':''} ${S.f[i]?'fl2':''}" onclick="jump(${i})">${i+1}</button>`).join('')}</div><div class="row"><button class="go" onclick="fin()">${t('finish')}</button></div></aside></div>`};
+V2.result=()=>{const r=S.r,e=r.p>=90?'🏆':r.p>=70?'🌟':r.p>=50?'💪':'🌱',bs={};S.qs.forEach((q,i)=>{(bs[q.s]=bs[q.s]||[0,0])[1]++;if(S.a[i]==q.a)bs[q.s][0]++});
+return`<div class="pn res"><div class="ring" style="--p:${r.p}"><b>${r.p}%</b></div><h2>${e} ${D.n||''} · ${r.sc}/${r.n}</h2><p class="mu">${t('time')}: ${fmt(r.used)}</p>${Object.keys(bs).map(s=>`<div class="br"><span>${SEC[s][li]}</span><div class="bar"><i style="width:${bs[s][0]/bs[s][1]*100}%"></i></div><b>${bs[s][0]}/${bs[s][1]}</b></div>`).join('')}<div class="row"><button class="go" onclick="draw('review')">${t('review')}</button><button class="sec" onclick="again()">↻</button><button class="sec" onclick="go('analyze')">📊</button></div></div>`};
+V2.review=()=>S.qs.map((q,i)=>`<div class="pn rq" dir="${/[\u0600-\u06ff]/.test(q.q)?'rtl':'ltr'}"><small>${i+1}. ${SEC[q.s][li]}</small><div class="q">${q.q}${q.e?`<br><small>💡 ${q.e}</small>`:''}</div>${q.o.map((o,j)=>`<div class="opt ${j==q.a?'ok':S.a[i]==j?'no':''}">${o}</div>`).join('')}</div>`).join('')+`<button class="sec" onclick="draw('result')">←</button>`;
+V2.analyze=()=>{const ss=D.ss,ks=Object.keys(ss).filter(k=>ss[k][1]>=3);if(!ks.length)return`<div class="pn"><p class="mu">${t('none')}</p></div>`;const r=ks.map(k=>[k,Math.round(ss[k][0]/ss[k][1]*100)]).sort((a,b)=>a[1]-b[1]),w=r[0];
+return`<div class="pn"><h3>🎯 ${t('focusOn')}: ${SEC[w[0]][li]}</h3><p class="mu">${t('accuracy')}: ${w[1]}%</p><button class="go blk" onclick="drill('${w[0]}')">${t('drill')} ▶</button></div><div class="pn" style="margin-top:14px">${r.map(([k,p])=>`<div class="br"><span>${SEC[k][li]}<br><small>${p<60?t('weak'):p<80?t('mid'):t('strong')}</small></span><div class="bar"><i style="width:${p}%;background:${p<60?'var(--no)':p<80?'var(--am)':'var(--ok)'}"></i></div><b>${p}%</b></div>`).join('')}</div><div class="pn" style="margin-top:14px">${chart(D.h)}</div><div class="lst" style="margin-top:14px">${D.h.slice(-6).reverse().map(x=>`<div class="rowb"><span>${x.e}</span><b>${x.p}%</b><small>${new Date(x.d).toLocaleDateString(lang)}</small></div>`).join('')}</div><div class="pn" style="margin-top:14px">${bdgs()}</div>`};
+V2.more=()=>`<div class="lst">${['articles','about','contact','report','privacy'].map(v=>`<button class="rowb" onclick="go('${v}')"><span>${t(v)}</span><i>›</i></button>`).join('')}</div><div class="pn" style="margin-top:14px"><h3>${t('settings')}</h3><label class="lb">${t('askn')}<input class="in" maxlength="24" value="${D.n.replace(/"/g,'')}" oninput="D.n=this.value.trim();sv()"></label><label class="lb">${t('lang')}<select class="in" onchange="setL(this.value)">${L.map((l,i)=>`<option value="${l}" ${l==lang?'selected':''}>${NM[i]}</option>`).join('')}</select></label><label class="lb">${t('theme')}<select class="in" onchange="setT(this.value)">${[['auto','◐ Auto'],['light','☀ Light'],['dark','☾ Dark']].map(x=>`<option value="${x[0]}" ${D.th==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label><button class="chip dn" onclick="wipe()">${wp?'⚠ ':''}${t('reset')}${wp?' ?':''}</button></div>`;
+V2.about=()=>`<div class="pn"><p>${t('abt')}</p></div>`;
+V2.privacy=()=>`<div class="pn"><p>${t('prv')}</p></div>`;
+V2.contact=()=>`<div class="pn"><a class="go blk" href="mailto:djwibhjjdoi9@gmail.com">✉ djwibhjjdoi9@gmail.com</a></div>`;
+V2.report=()=>`<div class="pn"><p class="mu">${t('rep')}</p><a class="go blk" href="mailto:djwibhjjdoi9@gmail.com?subject=Zenoka%20problem">✉ djwibhjjdoi9@gmail.com</a></div>`;
+V2.ready=()=>{const e=CT[R.c][R.i],n=rn();return`<div class="pn res"><div class="fl">${F[R.c]}</div><h2>${e[0]}</h2><p class="mu">${R.s=='all'?t('all'):SEC[R.s][li]}</p><div class="tabs" style="flex-wrap:wrap;justify-content:center">${['short','medium','real'].map(m=>`<button class="chip ${R.m==m?'on':''}" onclick="R.m='${m}';draw('ready')">${t(m)}<br><small>${n[m]} ${t('qs')} · ${Math.round(n[m]*sq(m)/60)} ${t('min')}</small></button>`).join('')}</div><button class="chip ${R.ch?'on':''}" onclick="R.ch^=1;draw('ready')">🔥 ${t('chal')}</button><p class="mu">${t('chalx')}</p><h2>${t('ready')}</h2><p>${t('readyx')}</p><div class="row"><button class="sec" onclick="draw(CE?'exam':'home')">${t('cancel')}</button><button class="go" onclick="begin()">${t('imready')} ▶</button></div></div>`};
+const ART=[
+{id:'qudurat',ex:'قدرات Qudurat',ar:['اختبار القدرات العامة: دليل الاستعداد وحل أشهر المشاكل',[['ما هو اختبار القدرات العامة؟','اختبار القدرات العامة يقدمه المركز الوطني للقياس (قياس) ويُستخدم في القبول الجامعي في السعودية. يتكون من قسم كمي (حساب وجبر وهندسة وتحليل بيانات) وقسم لفظي (التناظر اللفظي، إكمال الجمل، الخطأ السياقي، استيعاب المقروء، المفردة الشاذة). عدد الأسئلة والمدة قد يتغيران، فتأكد من الصيغة الحالية في موقع قياس قبل موعدك.'],['كم أحتاج من الوقت للاستعداد؟','أغلب الطلاب يحتاجون من أربعة إلى ثمانية أسابيع بمعدل ساعة إلى ساعتين يوميًا. الاستمرار أهم من عدد الساعات: ثلاثون دقيقة كل يوم أفضل من خمس ساعات في يوم واحد ثم انقطاع أسبوع.'],['مشكلة: لا أنهي الأسئلة في الوقت','هذه أشهر مشكلة. تدرّب على اختبارات بوقت محدد من البداية، لا بعد إتقان المحتوى. إذا تجاوز السؤال دقيقة وربعًا فعلّم عليه وارجع له في النهاية، فالسؤال الصعب يستهلك وقت سؤالين سهلين.'],['مشكلة: ضعف القسم اللفظي','المفردات هي الأساس. اقرأ مقالات عربية يوميًا وسجّل الكلمات الجديدة مع معناها ومرادفها وضدها. وفي التناظر اللفظي حدّد العلاقة بين الكلمتين في جملة قصيرة قبل النظر إلى الخيارات.'],['مشكلة: أخطئ في الكمي رغم أني أفهم الدرس','غالبًا السبب الاستعجال وليس الفهم: خطأ في الإشارة أو في قراءة المطلوب. اكتب المعطيات والمطلوب لكل سؤال، وسجّل سبب كل خطأ: حسابي أم فهم أم استعجال. بعد أسبوعين سيظهر لك نمط واضح.'],['مشكلة: التوتر يوم الاختبار','نم جيدًا في الليلة السابقة ولا تفتح دروسًا جديدة قبل الاختبار بساعات. جرّب اختبارًا كاملًا أو اثنين بنفس المدة الحقيقية حتى يعتاد تركيزك على الجلوس الطويل.'],['خطة أسبوعية مقترحة','ثلاثة أيام للكمي وثلاثة للفظي ويوم لاختبار تجريبي كامل ومراجعة أخطائه. في Zenoka تبيّن لك صفحة تحليل الأداء أضعف قسم وتفتح لك تدريبًا عليه مباشرة. ملاحظة: التدريب في Zenoka على أسئلة مولّدة بنمط الأقسام، وليس أسئلة قياس الفعلية.']]]},
+{id:'tahsili',ex:'تحصيلي Tahsili',ar:['اختبار التحصيل الدراسي: كيف تذاكر وتتجاوز أكثر المشاكل شيوعًا',[['ما هو اختبار التحصيلي؟','اختبار التحصيل الدراسي من قياس يقيس تحصيل الطالب في مواد المرحلة الثانوية، وتشمل عادة الرياضيات والفيزياء والكيمياء والأحياء للمسار العلمي، وتدخل نتيجته في النسبة الموزونة للقبول الجامعي. راجع موقع قياس للمواد وعدد الأسئلة المعلنة.'],['مشكلة: المحتوى كثير ولا أعرف من أين أبدأ','قسّم المنهج على الأسابيع المتبقية، وابدأ بالمواد التي تعطيك أكبر عدد أسئلة وتحتاج وقتًا أطول. بعد كل وحدة حل أسئلة عليها مباشرة بدل انتظار نهاية المنهج.'],['مشكلة: أحفظ القوانين وأنساها','القانون الذي لا تفهم أصله تنساه. اكتب كل قانون مع مثال محلول، وراجعه بعد يوم ثم بعد أسبوع. في الفيزياء والكيمياء انتبه للوحدات، فكثير من الأخطاء سببها وحدة غير محوّلة.'],['مشكلة: الوقت لا يكفي','أغلب الأسئلة تحتاج خطوة أو خطوتين. إن وجدت نفسك في حساب طويل فربما فاتتك طريقة أسرع كالتقريب أو استبعاد الخيارات. تدرّب بمؤقت وابدأ بالمادة التي تتقنها لتكسب ثقة ووقتًا.'],['مشكلة: أنسى ما درسته في بداية الفصل','خصص نهاية كل أسبوع لمراجعة سريعة لما سبق، ولو ربع ساعة لكل مادة. الاختبارات التجريبية الدورية تكشف الفجوات مبكرًا.'],['خطة وملاحظة','وزّع الأسبوع على المواد وخصص يومًا لاختبار تجريبي ومراجعة الأخطاء. ملاحظة: تدريب Zenoka للتحصيلي يركز حاليًا على الجانب الرياضي والكمي فقط.']]]},
+{id:'step',ex:'STEP كفايات',ar:['اختبار STEP: كيف ترفع درجتك في اللغة الإنجليزية',[['ما هو اختبار STEP؟','اختبار كفايات اللغة الإنجليزية من قياس يقيس مهارات اللغة ويُطلب في جامعات ووظائف وبرامج ابتعاث. يشمل عادة القواعد والقراءة والاستماع، وتفاصيل الأقسام والدرجات المعتمدة موجودة في موقع قياس فراجعها قبل الحجز.'],['مشكلة: مفرداتي ضعيفة','تعلّم عشر كلمات جديدة يوميًا داخل جمل كاملة بدل الكلمات المنفردة، وراجعها قبل النوم. اقرأ نصوصًا إنجليزية قصيرة كل يوم ودوّن الكلمات المتكررة.'],['مشكلة: لا أنهي القطعة في الوقت','اقرأ السؤال قبل القطعة لتعرف ما تبحث عنه ثم امسح النص بحثًا عن الكلمات المفتاحية. لا تتوقف عند كلمة صعبة، خمّن معناها من السياق وتابع.'],['مشكلة: الاستماع سريع','استمع يوميًا لمحتوى إنجليزي بسرعة طبيعية، مرة مع النص ومرة بدونه، وكرّر الجمل بصوت مرتفع. نوّع المصادر بين اللهجة الأمريكية والبريطانية.'],['مشكلة: القواعد تتداخل علي','ركّز على الأزمنة وأدوات الربط وحروف الجر فهي الأكثر تكرارًا. دوّن أخطاءك في دفتر مع التصحيح وراجعه أسبوعيًا.'],['ملاحظة','تدريب Zenoka حاليًا يغطي المفردات الإنجليزية والمنطق فقط، أما القواعد والقراءة والاستماع فتحتاج بنك أسئلة إضافيًا.']]]},
+{id:'sat',ex:'SAT',en:['SAT Prep Guide: Format, Common Problems and a Study Plan',[['What is the SAT?','The SAT is a college admissions test from the College Board. It is taken digitally and adapts to your performance, with a Reading and Writing section and a Math section, scored from 400 to 1600. Check collegeboard.org for the current format and dates.'],['Problem: running out of time in Math','Answer easy questions first and flag the rest. Practise with a timer, and learn to test answer choices or plug in numbers when the algebra looks long.'],['Problem: Reading and Writing feels slow','The passages are short. Read the question first, then find the evidence in the text; correct answers are always supported by it, never by outside knowledge.'],['Problem: careless mistakes','Keep an error log and label each miss as a concept gap, a misread or a rush. After two weeks the pattern shows you what to fix.'],['A simple weekly plan','Short daily sessions, one timed practice set and one review day. Zenoka’s analysis page shows your weakest section so you can drill it. Zenoka questions are generated practice, not official SAT items.']]]},
+{id:'ielts',ex:'IELTS',en:['IELTS Prep Guide: Solving the Most Common Problems',[['What is IELTS?','IELTS tests English in four parts, Listening, Reading, Writing and Speaking, scored in bands from 0 to 9. Academic and General Training versions exist for Reading and Writing, so confirm which one your institution requires.'],['Problem: not finishing Reading','Spend about 20 minutes per passage. Skim for structure, then locate answers using keywords. You do not need to understand every word.'],['Problem: Writing Task 2 structure','Use a clear introduction, two body paragraphs with one idea and one example each, and a short conclusion. Plan for five minutes before you write.'],['Problem: losing focus in Listening','Use the preparation time to underline keywords, and expect distractors such as corrected numbers or changed dates.'],['Problem: Speaking nerves','Practise speaking for two minutes on random topics, record yourself and listen back. Fluency matters more than perfect grammar.'],['Note','Zenoka currently trains vocabulary and logic only, so use it as a supplement to full IELTS practice.']]]}];
+const AT=a=>a[lang]||a.en||a.ar,AF=ex=>{for(const c in CT){const i=CT[c].findIndex(e=>e[0]==ex);if(i>=0)return[c,i]}};
+const arl=ex=>{const a=ART.find(x=>x.ex==ex);return a?`<button class="rowb" style="border:1px solid var(--bd);border-radius:12px;margin-top:10px" onclick="go('a-${a.id}')"><span>📰 ${AT(a)[0]}</span><i>›</i></button>`:''};
+V2.articles=()=>`<div class="lst"><a class="rowb" href="articles/${lang}/" style="text-decoration:none;color:inherit"><span>📚 ${t('articles')}</span><i>›</i></a>${ART.map(a=>`<button class="rowb" onclick="go('a-${a.id}')"><span class="gr"><b>${AT(a)[0]}</b><small>${a.ex}</small></span><i>›</i></button>`).join('')}</div>`;
+const artV=id=>{const a=ART.find(x=>x.id==id);if(!a)return V2.articles();const [h,b]=AT(a),f=AF(a.ex);document.title=h+' | Zenoka';return`<article><h2>${h}</h2>${b.map(x=>`<h3>${x[0]}</h3><p>${x[1]}</p>`).join('')}</article><button class="go blk" onclick="openEx('${f[0]}',${f[1]})">${a.ex} ▶</button>`};
+function draw(v){if(['test','result','review'].includes(v)){if(!S)v='home'}else{clearInterval(tm);S=null}if(v=='exam'&&!CE||v=='ready'&&!R)v='home';const ar=v.startsWith('a-');if(!ar&&!V2[v])v='home';if(!ar)document.title='Zenoka – اختبارات تجريبية | Mock Exams';CV=v;tbar(v);nav();$('app').innerHTML=ar?artV(v.slice(2)):V2[v]();scrollTo(0,0)}
+fetch('bank/index.json').then(r=>r.ok?r.json():{}).then(j=>{BI=j;if(CV&&CV!='test')draw(CV)}).catch(()=>{});
+addEventListener('hashchange',()=>draw(cur()));
+(()=>{const n=(navigator.language||'en').slice(0,2);document.documentElement.dataset.theme=D.th;setL(D.lang||(L.includes(n)?n:'en'))})();
+</script>
+</body>
+</html>
