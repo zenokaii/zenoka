@@ -1,0 +1,206 @@
+# Zenoka monthly refresh: new question banks + SEO articles in 7 languages.
+# Needs: secret GEMINI_API_KEY. Optional variables: SITE_URL, QUESTIONS_PER_SECTION.
+name: Monthly refresh
+on:
+  schedule:
+    - cron: "0 3 1 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "1 = test run without calling the AI"
+        default: "0"
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      QUESTIONS_PER_SECTION: ${{ vars.QUESTIONS_PER_SECTION }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Question banks
+        run: |
+          python - <<'PY'
+          import os,re,json,time,random,datetime,unicodedata
+          import requests
+          DRY=os.environ.get("DRY_RUN")=="1"
+          MONTH=datetime.date.today().strftime("%Y-%m")
+          KEY=os.environ.get("GEMINI_API_KEY","");MODEL=os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
+          SLEEP=float(os.environ.get("RATE_SLEEP") or 6)
+          SL={"قدرات Qudurat":"qudurat","تحصيلي Tahsili":"tahsili","STEP كفايات":"step","共通テスト":"kyotsu","수능 CSAT":"csat"}
+          def slug(n):
+              if n in SL:return SL[n]
+              n=unicodedata.normalize("NFD",n.lower());n=re.sub("[\u0300-\u036f]","",n);return re.sub("[^a-z0-9]+","-",n).strip("-")
+          src=open("public/index.html",encoding="utf-8").read()
+          raw=re.search(r"const CT=(\{.*?\});\nconst A=",src,re.S).group(1)
+          CT=json.loads(re.sub(r"([{,]\s*)([A-Z]{2}):",r'\1"\2":',raw.replace("'",'"')))
+          exams={}
+          for c,l in CT.items():
+              for n,ss in l:
+                  e=exams.setdefault(slug(n),{"name":n,"c":[],"s":[]});e["c"].append(c)
+                  for x in ss:
+                      if x not in e["s"]:e["s"].append(x)
+          ABOUT={"qudurat":"the Saudi General Aptitude Test (Qudurat) by Qiyas","tahsili":"the Saudi Achievement Test (Tahsili) by Qiyas","step":"the STEP English proficiency test by Qiyas","sat":"the SAT by the College Board","ielts":"the IELTS exam","toefl":"the TOEFL iBT exam"}
+          def about(k,e):
+              nm=re.sub(r"[^\x00-\x7F]+","",e["name"]).strip() or e["name"]
+              return ABOUT.get(k) or f"the {nm} exam (taken in: {', '.join(e['c'])})"
+          def gem(p):
+              for i in range(5):
+                  try:
+                      r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",headers={"x-goog-api-key":KEY},json={"contents":[{"parts":[{"text":p}]}],"generationConfig":{"temperature":0.9,"responseMimeType":"application/json"}},timeout=180)
+                      if r.status_code==200:return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                      print("HTTP",r.status_code,flush=True)
+                  except Exception as x:print("error",x,flush=True)
+                  time.sleep(15*(i+1))
+          PER=int(os.environ.get("QUESTIONS_PER_SECTION") or 600);BATCH=20
+          BANK={"verb":("Arabic","Arabic verbal reasoning for the Saudi Qudurat exam: verbal analogy, sentence completion, contextual error, odd word out, and short-passage reading comprehension",["التناظر اللفظي","إكمال الجمل","الخطأ السياقي","المفردة الشاذة","استيعاب المقروء"]),
+          "gram":("English","English grammar and structure: choose the correct form to complete a sentence",["verb tenses","conditionals","prepositions","articles","relative clauses","passive voice","modal verbs","word forms","conjunctions","subject-verb agreement"]),
+          "read":("English","English reading comprehension: a 60-120 word passage placed inside the question text, followed by one question about it",["science","history","technology","environment","health","education","economics","culture"])}
+          def ok(x):
+              return isinstance(x,dict) and isinstance(x.get("q"),str) and isinstance(x.get("o"),list) and len(x["o"])==4 and len({str(o) for o in x["o"]})==4 and isinstance(x.get("a"),int) and 0<=x["a"]<4
+          def batch(k,e,sec,n):
+              if DRY:return [{"q":f"dry {random.random()}","o":["a","b","c","d"],"a":0,"e":"dry"} for _ in range(n)]
+              lang,desc,topics=BANK[sec]
+              p=f"""You write original exam-style practice questions for {about(k,e)}.
+          Section: {desc}. Language of the questions and options: {lang}.
+          Write {n} hard multiple-choice questions, harder than the average real exam question. Each has exactly 4 options and exactly one correct answer.
+          Spread the questions over these sub-topics: {', '.join(random.sample(topics,min(5,len(topics))))}. Variation seed: {random.random()}.
+          Rules: never copy real exam questions; each question must be self-contained, unambiguous and checkable.
+          Return only a JSON array: [{{"q":"question text","o":["option","option","option","option"],"a":0,"e":"one-sentence explanation"}}] where a is the index of the correct option."""
+              r=gem(p);return r if isinstance(r,list) else []
+          def verify(items):
+              if DRY or os.environ.get("VERIFY","1")!="1":return items
+              ask=[{"q":x["q"],"o":x["o"]} for x in items]
+              r=gem("Solve each multiple-choice question independently. Return only a JSON array with the index (0-3) of the correct option for each question, in the same order.\n"+json.dumps(ask,ensure_ascii=False))
+              time.sleep(SLEEP)
+              if not isinstance(r,list) or len(r)!=len(items):return []
+              return [x for x,a in zip(items,r) if a==x["a"]]
+          norm=lambda q:re.sub(r"\W+"," ",q).lower()
+          for k,e in exams.items():
+              for sec in e["s"]:
+                  if sec not in BANK:continue
+                  d=f"public/bank/{k}";os.makedirs(d,exist_ok=True);f=f"{d}/{sec}.json";items=[]
+                  if os.path.exists(f):
+                      j=json.load(open(f,encoding="utf-8"))
+                      if j.get("month")==MONTH:items=j["items"]
+                  seen={norm(x["q"]) for x in items};fails=0
+                  while len(items)<PER and fails<8:
+                      got=[x for x in batch(k,e,sec,min(BATCH,PER-len(items))) if ok(x)];time.sleep(0 if DRY else SLEEP)
+                      got=verify(got) if got else []
+                      new=[x for x in got if norm(x["q"]) not in seen]
+                      if not new:fails+=1;continue
+                      for x in new:
+                          seen.add(norm(x["q"]));items.append({"q":x["q"],"o":[str(o) for o in x["o"]],"a":x["a"],"e":str(x.get("e",""))[:300]})
+                      json.dump({"month":MONTH,"items":items},open(f,"w",encoding="utf-8"),ensure_ascii=False)
+                      print(k,sec,len(items),flush=True)
+          idx={}
+          for root,_,fs in os.walk("public/bank"):
+              for fn in fs:
+                  if fn.endswith(".json") and fn!="index.json":
+                      p=os.path.join(root,fn);idx[os.path.relpath(p,"public/bank")[:-5].replace(os.sep,"/")]=len(json.load(open(p,encoding="utf-8"))["items"])
+          os.makedirs("public/bank",exist_ok=True);json.dump(idx,open("public/bank/index.json","w"))
+          print("index",idx)
+
+          PY
+      - name: SEO articles
+        run: |
+          python - <<'PY'
+          import os,re,json,time,random,datetime,unicodedata
+          import requests
+          DRY=os.environ.get("DRY_RUN")=="1"
+          MONTH=datetime.date.today().strftime("%Y-%m")
+          KEY=os.environ.get("GEMINI_API_KEY","");MODEL=os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
+          SLEEP=float(os.environ.get("RATE_SLEEP") or 6)
+          SL={"قدرات Qudurat":"qudurat","تحصيلي Tahsili":"tahsili","STEP كفايات":"step","共通テスト":"kyotsu","수능 CSAT":"csat"}
+          def slug(n):
+              if n in SL:return SL[n]
+              n=unicodedata.normalize("NFD",n.lower());n=re.sub("[\u0300-\u036f]","",n);return re.sub("[^a-z0-9]+","-",n).strip("-")
+          src=open("public/index.html",encoding="utf-8").read()
+          raw=re.search(r"const CT=(\{.*?\});\nconst A=",src,re.S).group(1)
+          CT=json.loads(re.sub(r"([{,]\s*)([A-Z]{2}):",r'\1"\2":',raw.replace("'",'"')))
+          exams={}
+          for c,l in CT.items():
+              for n,ss in l:
+                  e=exams.setdefault(slug(n),{"name":n,"c":[],"s":[]});e["c"].append(c)
+                  for x in ss:
+                      if x not in e["s"]:e["s"].append(x)
+          ABOUT={"qudurat":"the Saudi General Aptitude Test (Qudurat) by Qiyas","tahsili":"the Saudi Achievement Test (Tahsili) by Qiyas","step":"the STEP English proficiency test by Qiyas","sat":"the SAT by the College Board","ielts":"the IELTS exam","toefl":"the TOEFL iBT exam"}
+          def about(k,e):
+              nm=re.sub(r"[^\x00-\x7F]+","",e["name"]).strip() or e["name"]
+              return ABOUT.get(k) or f"the {nm} exam (taken in: {', '.join(e['c'])})"
+          def gem(p):
+              for i in range(5):
+                  try:
+                      r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",headers={"x-goog-api-key":KEY},json={"contents":[{"parts":[{"text":p}]}],"generationConfig":{"temperature":0.9,"responseMimeType":"application/json"}},timeout=180)
+                      if r.status_code==200:return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                      print("HTTP",r.status_code,flush=True)
+                  except Exception as x:print("error",x,flush=True)
+                  time.sleep(15*(i+1))
+          import html as H
+          LANGS={"ar":"Arabic","en":"English","fr":"French","de":"German","ja":"Japanese","ko":"Korean","tr":"Turkish"}
+          CTA={"ar":"تدرّب مجانًا على Zenoka","en":"Practice free on Zenoka","fr":"Entraînez-vous gratuitement sur Zenoka","de":"Kostenlos auf Zenoka üben","ja":"Zenokaで無料で練習","ko":"Zenoka에서 무료로 연습","tr":"Zenoka’da ücretsiz çalış"}
+          HUB={"ar":"المقالات","en":"Articles","fr":"Articles","de":"Artikel","ja":"記事","ko":"글","tr":"Makaleler"}
+          SITE=(os.environ.get("SITE_URL") or "https://example.com").rstrip("/")
+          MIN={"ja":2000,"ko":2000}
+          def make(k,e,lang):
+              if DRY:
+                  return {"title":f"{e['name']} guide","description":"Dry run description","sections":[{"h":f"Heading {i}","p":["Dry paragraph."]} for i in range(7)],"faq":[{"q":"Q?","a":"A."}]}
+              p=f"""Write an original, accurate and genuinely helpful long-form article of at least 1500 words in {LANGS[lang]} for people who are searching for information about {about(k,e)}.
+          Structure: a short introduction; what the exam is; who takes it and why; the general format and sections (describe in general terms and tell the reader to confirm the current details on the official website; never invent dates, fees, score cut-offs, pass rates or statistics); then at least 7 common problems students face, each as its own heading with 2-3 paragraphs of practical advice that fixes the problem; a 4-week study plan; mistakes to avoid on exam day; and an FAQ with 6 questions.
+          Return only JSON: {{"title":"under 60 characters","description":"under 155 characters","sections":[{{"h":"heading","p":["paragraph","paragraph"]}}],"faq":[{{"q":"question","a":"answer"}}]}}
+          No markdown, no mention of being an AI."""
+              for _ in range(3):
+                  d=gem(p);time.sleep(SLEEP)
+                  try:
+                      n=sum(len(x) for s in d["sections"] for x in s["p"])
+                      if len(d["sections"])>=6 and n>=MIN.get(lang,3500) and d["title"] and d["faq"]:return d
+                  except Exception:pass
+          def page(k,e,lang,d):
+              esc=H.escape;url=f"{SITE}/articles/{lang}/{k}.html";title=esc(d["title"]);desc=esc(d["description"]);direction="rtl" if lang=="ar" else "ltr"
+              alts="".join(f'<link rel="alternate" hreflang="{l}" href="{SITE}/articles/{l}/{k}.html">' for l in LANGS)+f'<link rel="alternate" hreflang="x-default" href="{SITE}/articles/en/{k}.html">'
+              ld=json.dumps({"@context":"https://schema.org","@graph":[{"@type":"Article","headline":d["title"],"description":d["description"],"inLanguage":lang,"mainEntityOfPage":url,"dateModified":MONTH+"-01","publisher":{"@type":"Organization","name":"Zenoka"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":f["q"],"acceptedAnswer":{"@type":"Answer","text":f["a"]}} for f in d["faq"]]}]},ensure_ascii=False).replace("</","<\\/")
+              body="".join("<h2>"+esc(s["h"])+"</h2>"+"".join("<p>"+esc(x)+"</p>" for x in s["p"]) for s in d["sections"])
+              faq="".join("<h3>"+esc(f["q"])+"</h3><p>"+esc(f["a"])+"</p>" for f in d["faq"])
+              rel="".join(f'<li><a href="{o}.html">{esc(exams[o]["name"])}</a></li>' for o in exams if o!=k and os.path.exists(f"public/articles/{lang}/{o}.html"))
+              css="body{font:17px/1.8 system-ui,Segoe UI,Tahoma,sans-serif;max-width:760px;margin:auto;padding:20px}:root{color-scheme:light dark}a{color:#0b8f6c}h2{margin-top:34px}.cta{display:block;text-align:center;background:#0b8f6c;color:#fff;padding:14px;border-radius:12px;text-decoration:none;font-weight:700;margin:30px 0}"
+              return (f'<!DOCTYPE html><html lang="{lang}" dir="{direction}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+                  f'<title>{title} | Zenoka</title><meta name="description" content="{desc}"><meta name="zenoka-month" content="{MONTH}"><link rel="canonical" href="{url}">{alts}'
+                  f'<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="article">'
+                  f'<script type="application/ld+json">{ld}</script><style>{css}</style></head><body>'
+                  f'<p><a href="{SITE}/">Zenoka</a> · <a href="index.html">{HUB[lang]}</a></p><article><h1>{title}</h1>{body}<h2>FAQ</h2>{faq}</article>'
+                  f'<a class="cta" href="{SITE}/">{CTA[lang]}</a><ul>{rel}</ul></body></html>')
+          for lang in LANGS:
+              os.makedirs(f"public/articles/{lang}",exist_ok=True)
+              for k,e in exams.items():
+                  f=f"public/articles/{lang}/{k}.html"
+                  if os.path.exists(f) and f'content="{MONTH}"' in open(f,encoding="utf-8").read():continue
+                  d=make(k,e,lang)
+                  if d:open(f,"w",encoding="utf-8").write(page(k,e,lang,d));print("wrote",f,flush=True)
+          for lang in LANGS:
+              items="".join(f'<li><a href="{k}.html">{H.escape(e["name"])}</a></li>' for k,e in exams.items() if os.path.exists(f"public/articles/{lang}/{k}.html"))
+              open(f"public/articles/{lang}/index.html","w",encoding="utf-8").write(f'<!DOCTYPE html><html lang="{lang}" dir="{"rtl" if lang=="ar" else "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{HUB[lang]} | Zenoka</title><link rel="canonical" href="{SITE}/articles/{lang}/"></head><body style="font:17px/1.9 system-ui;max-width:760px;margin:auto;padding:20px"><h1>{HUB[lang]}</h1><ul>{items}</ul><p><a href="{SITE}/">Zenoka</a></p></body></html>')
+          sm=f"<url><loc>{SITE}/</loc></url>"
+          for k in exams:
+              ex=[l for l in LANGS if os.path.exists(f"public/articles/{l}/{k}.html")]
+              for l in ex:
+                  sm+=f"<url><loc>{SITE}/articles/{l}/{k}.html</loc>"+"".join(f'<xhtml:link rel="alternate" hreflang="{m}" href="{SITE}/articles/{m}/{k}.html"/>' for m in ex)+"</url>"
+          open("public/sitemap.xml","w",encoding="utf-8").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'+sm+"</urlset>")
+          open("public/robots.txt","w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+
+          PY
+      - name: Commit
+        if: ${{ always() && inputs.dry_run != '1' }}
+        run: |
+          git config user.name "zenoka-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Monthly refresh $(date +%F)"
+          git push
