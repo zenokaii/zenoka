@@ -1,4 +1,4 @@
-# Zenoka monthly refresh: new question banks + SEO articles in 7 languages.
+# Zenoka monthly refresh: question banks + SEO articles in 7 languages, with automatic checks.
 # Needs: secret GEMINI_API_KEY. Optional variables: SITE_URL, QUESTIONS_PER_SECTION.
 name: Monthly refresh
 on:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "1 = test run without calling the AI"
+        description: "1 = test run without calling the AI (nothing is saved)"
         default: "0"
 permissions:
   contents: write
@@ -26,7 +26,55 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - name: Question banks
+      - name: Write Cloudflare Pages Function (contact and report forms)
+        run: |
+          mkdir -p "functions/api"
+          cat > "functions/api/[kind].js" <<'FN'
+          // Cloudflare Pages Function: POST /api/contact and POST /api/report
+          // Env vars (Pages -> Settings -> Variables): RESEND_API_KEY (secret), TO_EMAIL (optional), FROM_EMAIL (optional), TURNSTILE_SECRET (optional)
+          const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{'Content-Type':'application/json'}});
+          const cut=(s,n)=>String(s==null?'':s).slice(0,n);
+          export async function onRequestPost({request,env,params}){
+            const kind=params.kind;
+            if(kind!=='contact'&&kind!=='report')return J({ok:false},404);
+            if(!env.RESEND_API_KEY)return J({ok:false,error:'not configured'},500);
+            let j;try{j=await request.json()}catch(e){return J({ok:false},400)}
+            if(j.website||j.hp)return J({ok:true});
+            if(Date.now()-Number(j.t||0)<2500)return J({ok:true});
+            const email=cut(j.email,120);
+            if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||cut(j.message,3000).trim().length<5)return J({ok:false,error:'invalid'},400);
+            if(env.TURNSTILE_SECRET){
+              const fd=new FormData();fd.append('secret',env.TURNSTILE_SECRET);fd.append('response',cut(j.cf,2048));
+              const v=await(await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:fd})).json();
+              if(!v.success)return J({ok:false,error:'captcha'},403);
+            }
+            const ref=cut(j.ref,40)||('ZNK-'+Date.now().toString(36).toUpperCase());
+            const lines=kind==='contact'
+              ?[`Ref: ${ref}`,`Name: ${cut(j.name,80)}`,`Email: ${email}`,`Type: ${cut(j.type,30)}`,`Subject: ${cut(j.subject,120)}`,'',cut(j.message,3000)]
+              :[`Ref: ${ref}`,`Email: ${email}`,`Type: ${cut(j.type,30)}`,`Page: ${cut(j.url,300)}`,`View: ${cut(j.view,60)}`,`Time: ${cut(j.at,40)}`,`Browser: ${cut(j.ua,300)}`,`Language: ${cut(j.lang,5)}`,'',cut(j.message,3000)];
+            const body={from:env.FROM_EMAIL||'Zenoka <onboarding@resend.dev>',to:[env.TO_EMAIL||'zenoka2iir2@gmail.com'],reply_to:email,subject:`[Zenoka ${kind}] ${ref} ${cut(j.subject||j.type,80)}`,text:lines.join('\n')};
+            if(kind==='report'&&typeof j.img==='string'&&/^data:image\/jpeg;base64,/.test(j.img)&&j.img.length<3500000)body.attachments=[{filename:ref+'.jpg',content:j.img.split(',')[1]}];
+            const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+            return r.ok?J({ok:true,ref}):J({ok:false},502);
+          }
+
+          FN
+      - name: Verify code-generated questions (answers re-checked independently)
+        run: |
+          cat > /tmp/verify.js <<'JS'
+          const vm=require('vm'),fs=require('fs');
+          const html=fs.readFileSync('public/index.html','utf8'),src=html.slice(html.indexOf('<script>\n')+9,html.lastIndexOf('</script>'));
+          const mk=()=>({classList:{toggle(){},add(){},remove(){}},dataset:{},style:{setProperty(){},removeProperty(){}},set innerHTML(v){},set textContent(v){},appendChild(){},remove(){}});
+          const ctx={document:{getElementById:()=>mk(),documentElement:mk(),createElement:mk,body:mk(),querySelectorAll:()=>[]},localStorage:{getItem:()=>null,setItem(){}},navigator:{language:'ar'},location:{hash:''},addEventListener(){},scrollTo(){},setInterval(){},clearInterval(){},setTimeout(){},fetch:()=>Promise.reject(),innerWidth:1200,Intl,console,Date,Math,Set,Object,JSON,Array,String,Number,BigInt,Promise,Image:function(){},URL};
+          ctx.window=ctx;vm.createContext(ctx);vm.runInContext(src,ctx);
+          const r=JSON.parse(vm.runInContext("(()=>{let bad=0,retry=0,n=0,fails=[];for(const lg of ['ar','en']){lang=lg;for(const [nm,g] of [['G',G],['GH',GH]])for(const s of Object.keys(g)){for(let i=0;i<3000;i++){const q=g[s]();n++;if(q.v===false)retry++;if(!validQ(q)||!q.e){bad++;if(fails.length<5)fails.push(nm+'.'+s+' '+JSON.stringify(q).slice(0,150))}}}}return JSON.stringify({generated:n,failedFirstCheck:retry,invalid:bad,fails})})()",ctx));
+          console.log(JSON.stringify(r));
+          if(r.invalid>0){console.error('Generator verification FAILED');process.exit(1)}
+          console.log('Generator verification passed');
+
+          JS
+          node /tmp/verify.js
+      - name: Question banks (AI, double-checked)
         run: |
           python - <<'PY'
           import os,re,json,time,random,datetime,unicodedata
@@ -44,11 +92,11 @@ jobs:
           CT=json.loads(re.sub(r"([{,]\s*)([A-Z]{2}):",r'\1"\2":',raw.replace("'",'"')))
           exams={}
           for c,l in CT.items():
-              for n,ss in l:
+              for n,ss,*_ in l:
                   e=exams.setdefault(slug(n),{"name":n,"c":[],"s":[]});e["c"].append(c)
                   for x in ss:
                       if x not in e["s"]:e["s"].append(x)
-          ABOUT={"qudurat":"the Saudi General Aptitude Test (Qudurat) by Qiyas","tahsili":"the Saudi Achievement Test (Tahsili) by Qiyas","step":"the STEP English proficiency test by Qiyas","sat":"the SAT by the College Board","ielts":"the IELTS exam","toefl":"the TOEFL iBT exam"}
+          ABOUT={"qudurat":"the Saudi General Aptitude Test (Qudurat) by Qiyas","tahsili":"the Saudi Achievement Test (Tahsili) by Qiyas","step":"the STEP English proficiency test by Qiyas","sat":"the SAT by the College Board","ielts":"the IELTS exam","toefl":"the TOEFL iBT exam","gmat":"the GMAT graduate business school admissions test","lsat":"the LSAT law school admissions test","mcat":"the MCAT medical school admissions test","gre":"the GRE graduate admissions test","ucat":"the UCAT university clinical aptitude test","toeic":"the TOEIC English test for work","lnat":"the LNAT law admissions test","tsa":"the Thinking Skills Assessment (TSA)","gamsat":"the GAMSAT graduate medical school admissions test","qudurat-jamia":"the Saudi university-level aptitude test known as Qudurat Jamia (Qiyas)","leet":"the Korean LEET law school admission test","spi":"the SPI Japanese employment aptitude test","yds":"the YDS Turkish foreign language exam","dgs":"the DGS Turkish vertical transfer exam","tage-mage":"the TAGE MAGE French business school admissions test","tms":"the German medical studies aptitude test (TMS)"}
           def about(k,e):
               nm=re.sub(r"[^\x00-\x7F]+","",e["name"]).strip() or e["name"]
               return ABOUT.get(k) or f"the {nm} exam (taken in: {', '.join(e['c'])})"
@@ -61,11 +109,21 @@ jobs:
                   except Exception as x:print("error",x,flush=True)
                   time.sleep(15*(i+1))
           PER=int(os.environ.get("QUESTIONS_PER_SECTION") or 600);BATCH=20
-          BANK={"verb":("Arabic","Arabic verbal reasoning for the Saudi Qudurat exam: verbal analogy, sentence completion, contextual error, odd word out, and short-passage reading comprehension",["التناظر اللفظي","إكمال الجمل","الخطأ السياقي","المفردة الشاذة","استيعاب المقروء"]),
+          BANK={"comp":("Arabic","Arabic sentence completion for the Saudi Qudurat exam: a sentence with one or two blanks marked ... and four candidate words or phrases",["القيم والأخلاق","العلوم","التاريخ","البيئة","التقنية","الاقتصاد","الصحة","اللغة"]),
+          "ctx":("Arabic","Arabic contextual error for the Saudi Qudurat exam: a short sentence in which exactly one of four numbered words does not fit the context; the options are those four words and the correct option is the word that does not fit",["العلوم","التاريخ","الطبيعة","المجتمع","الاقتصاد","التعليم"]),
+          "rdc":("Arabic","Arabic reading comprehension for the Saudi Qudurat exam: a 60-100 word passage placed inside the question text, followed by one question about it",["العلوم","التاريخ","البيئة","التقنية","الصحة","الاقتصاد","الثقافة"]),
           "gram":("English","English grammar and structure: choose the correct form to complete a sentence",["verb tenses","conditionals","prepositions","articles","relative clauses","passive voice","modal verbs","word forms","conjunctions","subject-verb agreement"]),
           "read":("English","English reading comprehension: a 60-120 word passage placed inside the question text, followed by one question about it",["science","history","technology","environment","health","education","economics","culture"])}
-          def ok(x):
-              return isinstance(x,dict) and isinstance(x.get("q"),str) and isinstance(x.get("o"),list) and len(x["o"])==4 and len({str(o) for o in x["o"]})==4 and isinstance(x.get("a"),int) and 0<=x["a"]<4
+          AR=re.compile("[\u0600-\u06FF]")
+          def ok(x,sec=""):
+              if not(isinstance(x,dict) and isinstance(x.get("q"),str) and isinstance(x.get("o"),list) and len(x["o"])==4 and isinstance(x.get("a"),int) and 0<=x["a"]<4):return False
+              o=[str(i).strip() for i in x["o"]]
+              if len(set(o))<4 or any((not i) or len(i)>200 for i in o) or len(x["q"].strip())<8 or len(x["q"])>1500:return False
+              lang=BANK.get(sec,("English",))[0]
+              if lang=="Arabic" and not AR.search(x["q"]):return False
+              if lang=="English" and len(AR.findall(x["q"]))>3:return False
+              if re.search(r"(all|none) of the above|كل ما سبق|جميع ما سبق",x["q"]+" "+" ".join(o),re.I):return False
+              return True
           def batch(k,e,sec,n):
               if DRY:return [{"q":f"dry {random.random()}","o":["a","b","c","d"],"a":0,"e":"dry"} for _ in range(n)]
               lang,desc,topics=BANK[sec]
@@ -76,13 +134,19 @@ jobs:
           Rules: never copy real exam questions; each question must be self-contained, unambiguous and checkable.
           Return only a JSON array: [{{"q":"question text","o":["option","option","option","option"],"a":0,"e":"one-sentence explanation"}}] where a is the index of the correct option."""
               r=gem(p);return r if isinstance(r,list) else []
+          def ask(items,seed):
+              rnd=random.Random(seed);perm=[];qs=[]
+              for x in items:
+                  p=[0,1,2,3];rnd.shuffle(p);perm.append(p);qs.append({"q":x["q"],"o":[x["o"][k] for k in p]})
+              r=gem("Solve each multiple-choice question independently and carefully. Return only a JSON array with the index (0-3) of the correct option for each question, in the same order, using the options exactly as listed.\n"+json.dumps(qs,ensure_ascii=False))
+              time.sleep(SLEEP)
+              if not isinstance(r,list) or len(r)!=len(items):return None
+              return [p[a] if isinstance(a,int) and 0<=a<4 else -1 for p,a in zip(perm,r)]
           def verify(items):
               if DRY or os.environ.get("VERIFY","1")!="1":return items
-              ask=[{"q":x["q"],"o":x["o"]} for x in items]
-              r=gem("Solve each multiple-choice question independently. Return only a JSON array with the index (0-3) of the correct option for each question, in the same order.\n"+json.dumps(ask,ensure_ascii=False))
-              time.sleep(SLEEP)
-              if not isinstance(r,list) or len(r)!=len(items):return []
-              return [x for x,a in zip(items,r) if a==x["a"]]
+              r1=ask(items,11);r2=ask(items,22)
+              if r1 is None or r2 is None:return []
+              return [x for x,a,b in zip(items,r1,r2) if a==x["a"]==b]
           norm=lambda q:re.sub(r"\W+"," ",q).lower()
           for k,e in exams.items():
               for sec in e["s"]:
@@ -93,7 +157,7 @@ jobs:
                       if j.get("month")==MONTH:items=j["items"]
                   seen={norm(x["q"]) for x in items};fails=0
                   while len(items)<PER and fails<8:
-                      got=[x for x in batch(k,e,sec,min(BATCH,PER-len(items))) if ok(x)];time.sleep(0 if DRY else SLEEP)
+                      got=[x for x in batch(k,e,sec,min(BATCH,PER-len(items))) if ok(x,sec)];time.sleep(0 if DRY else SLEEP)
                       got=verify(got) if got else []
                       new=[x for x in got if norm(x["q"]) not in seen]
                       if not new:fails+=1;continue
@@ -108,6 +172,69 @@ jobs:
                       p=os.path.join(root,fn);idx[os.path.relpath(p,"public/bank")[:-5].replace(os.sep,"/")]=len(json.load(open(p,encoding="utf-8"))["items"])
           os.makedirs("public/bank",exist_ok=True);json.dump(idx,open("public/bank/index.json","w"))
           print("index",idx)
+
+          PY
+      - name: Validate banks
+        run: |
+          python - <<'PY'
+          import os,re,json,time,random,datetime,unicodedata
+          import requests
+          DRY=os.environ.get("DRY_RUN")=="1"
+          MONTH=datetime.date.today().strftime("%Y-%m")
+          KEY=os.environ.get("GEMINI_API_KEY","");MODEL=os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
+          SLEEP=float(os.environ.get("RATE_SLEEP") or 6)
+          SL={"قدرات Qudurat":"qudurat","تحصيلي Tahsili":"tahsili","STEP كفايات":"step","共通テスト":"kyotsu","수능 CSAT":"csat"}
+          def slug(n):
+              if n in SL:return SL[n]
+              n=unicodedata.normalize("NFD",n.lower());n=re.sub("[\u0300-\u036f]","",n);return re.sub("[^a-z0-9]+","-",n).strip("-")
+          src=open("public/index.html",encoding="utf-8").read()
+          raw=re.search(r"const CT=(\{.*?\});\nconst A=",src,re.S).group(1)
+          CT=json.loads(re.sub(r"([{,]\s*)([A-Z]{2}):",r'\1"\2":',raw.replace("'",'"')))
+          exams={}
+          for c,l in CT.items():
+              for n,ss,*_ in l:
+                  e=exams.setdefault(slug(n),{"name":n,"c":[],"s":[]});e["c"].append(c)
+                  for x in ss:
+                      if x not in e["s"]:e["s"].append(x)
+          ABOUT={"qudurat":"the Saudi General Aptitude Test (Qudurat) by Qiyas","tahsili":"the Saudi Achievement Test (Tahsili) by Qiyas","step":"the STEP English proficiency test by Qiyas","sat":"the SAT by the College Board","ielts":"the IELTS exam","toefl":"the TOEFL iBT exam","gmat":"the GMAT graduate business school admissions test","lsat":"the LSAT law school admissions test","mcat":"the MCAT medical school admissions test","gre":"the GRE graduate admissions test","ucat":"the UCAT university clinical aptitude test","toeic":"the TOEIC English test for work","lnat":"the LNAT law admissions test","tsa":"the Thinking Skills Assessment (TSA)","gamsat":"the GAMSAT graduate medical school admissions test","qudurat-jamia":"the Saudi university-level aptitude test known as Qudurat Jamia (Qiyas)","leet":"the Korean LEET law school admission test","spi":"the SPI Japanese employment aptitude test","yds":"the YDS Turkish foreign language exam","dgs":"the DGS Turkish vertical transfer exam","tage-mage":"the TAGE MAGE French business school admissions test","tms":"the German medical studies aptitude test (TMS)"}
+          def about(k,e):
+              nm=re.sub(r"[^\x00-\x7F]+","",e["name"]).strip() or e["name"]
+              return ABOUT.get(k) or f"the {nm} exam (taken in: {', '.join(e['c'])})"
+          def gem(p):
+              for i in range(5):
+                  try:
+                      r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",headers={"x-goog-api-key":KEY},json={"contents":[{"parts":[{"text":p}]}],"generationConfig":{"temperature":0.9,"responseMimeType":"application/json"}},timeout=180)
+                      if r.status_code==200:return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                      print("HTTP",r.status_code,flush=True)
+                  except Exception as x:print("error",x,flush=True)
+                  time.sleep(15*(i+1))
+          BANK={"comp":("Arabic","Arabic sentence completion for the Saudi Qudurat exam: a sentence with one or two blanks marked ... and four candidate words or phrases",["القيم والأخلاق","العلوم","التاريخ","البيئة","التقنية","الاقتصاد","الصحة","اللغة"]),
+          "ctx":("Arabic","Arabic contextual error for the Saudi Qudurat exam: a short sentence in which exactly one of four numbered words does not fit the context; the options are those four words and the correct option is the word that does not fit",["العلوم","التاريخ","الطبيعة","المجتمع","الاقتصاد","التعليم"]),
+          "rdc":("Arabic","Arabic reading comprehension for the Saudi Qudurat exam: a 60-100 word passage placed inside the question text, followed by one question about it",["العلوم","التاريخ","البيئة","التقنية","الصحة","الاقتصاد","الثقافة"]),
+          "gram":("English","English grammar and structure: choose the correct form to complete a sentence",["verb tenses","conditionals","prepositions","articles","relative clauses","passive voice","modal verbs","word forms","conjunctions","subject-verb agreement"]),
+          "read":("English","English reading comprehension: a 60-120 word passage placed inside the question text, followed by one question about it",["science","history","technology","environment","health","education","economics","culture"])}
+          import os,re,json
+          if os.environ.get("DRY_RUN")=="1":
+              print("dry run: bank validation skipped")
+          else:
+              AR=re.compile("[\u0600-\u06FF]");total=0;dropped=0;idx={}
+              for root,_,fs in os.walk("public/bank"):
+                  for fn in fs:
+                      if not fn.endswith(".json") or fn=="index.json":continue
+                      p=os.path.join(root,fn);sec=fn[:-5];j=json.load(open(p,encoding="utf-8"));keep=[];seen=set()
+                      lang=BANK.get(sec,("English",))[0]
+                      for x in j.get("items",[]):
+                          try:
+                              o=[str(i).strip() for i in x["o"]];q=x["q"].strip();good=len(o)==4 and len(set(o))==4 and all(o) and isinstance(x["a"],int) and 0<=x["a"]<4 and len(q)>=8
+                              if lang=="Arabic":good=good and bool(AR.search(q))
+                              key=re.sub(r"\W+"," ",q).lower()
+                              if good and key not in seen:seen.add(key);keep.append(x)
+                          except Exception:pass
+                      dropped+=len(j.get("items",[]))-len(keep);total+=len(keep);j["items"]=keep
+                      json.dump(j,open(p,"w",encoding="utf-8"),ensure_ascii=False)
+                      idx[os.path.relpath(p,"public/bank")[:-5].replace(os.sep,"/")]=len(keep)
+              json.dump(idx,open("public/bank/index.json","w"))
+              print("bank validated:",total,"kept,",dropped,"dropped")
 
           PY
       - name: SEO articles
@@ -128,11 +255,11 @@ jobs:
           CT=json.loads(re.sub(r"([{,]\s*)([A-Z]{2}):",r'\1"\2":',raw.replace("'",'"')))
           exams={}
           for c,l in CT.items():
-              for n,ss in l:
+              for n,ss,*_ in l:
                   e=exams.setdefault(slug(n),{"name":n,"c":[],"s":[]});e["c"].append(c)
                   for x in ss:
                       if x not in e["s"]:e["s"].append(x)
-          ABOUT={"qudurat":"the Saudi General Aptitude Test (Qudurat) by Qiyas","tahsili":"the Saudi Achievement Test (Tahsili) by Qiyas","step":"the STEP English proficiency test by Qiyas","sat":"the SAT by the College Board","ielts":"the IELTS exam","toefl":"the TOEFL iBT exam"}
+          ABOUT={"qudurat":"the Saudi General Aptitude Test (Qudurat) by Qiyas","tahsili":"the Saudi Achievement Test (Tahsili) by Qiyas","step":"the STEP English proficiency test by Qiyas","sat":"the SAT by the College Board","ielts":"the IELTS exam","toefl":"the TOEFL iBT exam","gmat":"the GMAT graduate business school admissions test","lsat":"the LSAT law school admissions test","mcat":"the MCAT medical school admissions test","gre":"the GRE graduate admissions test","ucat":"the UCAT university clinical aptitude test","toeic":"the TOEIC English test for work","lnat":"the LNAT law admissions test","tsa":"the Thinking Skills Assessment (TSA)","gamsat":"the GAMSAT graduate medical school admissions test","qudurat-jamia":"the Saudi university-level aptitude test known as Qudurat Jamia (Qiyas)","leet":"the Korean LEET law school admission test","spi":"the SPI Japanese employment aptitude test","yds":"the YDS Turkish foreign language exam","dgs":"the DGS Turkish vertical transfer exam","tage-mage":"the TAGE MAGE French business school admissions test","tms":"the German medical studies aptitude test (TMS)"}
           def about(k,e):
               nm=re.sub(r"[^\x00-\x7F]+","",e["name"]).strip() or e["name"]
               return ABOUT.get(k) or f"the {nm} exam (taken in: {', '.join(e['c'])})"
