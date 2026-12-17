@@ -74,6 +74,84 @@ jobs:
 
           JS
           node /tmp/verify.js
+      - name: Check Gemini access (stops early if the key or model is wrong)
+        if: ${{ inputs.dry_run != '1' }}
+        run: |
+          python - <<'PY'
+          import os,re,json,time,random,datetime,unicodedata
+          import requests
+          DRY=os.environ.get("DRY_RUN")=="1"
+          MONTH=datetime.date.today().strftime("%Y-%m")
+          KEY=os.environ.get("GEMINI_API_KEY","");MODEL=os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
+          SLEEP=float(os.environ.get("RATE_SLEEP") or 6)
+          SL={"قدرات Qudurat":"qudurat","تحصيلي Tahsili":"tahsili","STEP كفايات":"step","共通テスト":"kyotsu","수능 CSAT":"csat"}
+          def slug(n):
+              if n in SL:return SL[n]
+              n=unicodedata.normalize("NFD",n.lower());n=re.sub("[\u0300-\u036f]","",n);return re.sub("[^a-z0-9]+","-",n).strip("-")
+          src=open("public/index.html",encoding="utf-8").read()
+          raw=re.search(r"const CT=(\{.*?\});\nconst A=",src,re.S).group(1)
+          CT=json.loads(re.sub(r"([{,]\s*)([A-Z]{2}):",r'\1"\2":',raw.replace("'",'"')))
+          exams={}
+          for c,l in CT.items():
+              for n,ss,*_ in l:
+                  e=exams.setdefault(slug(n),{"name":n,"c":[],"s":[]});e["c"].append(c)
+                  for x in ss:
+                      if x not in e["s"]:e["s"].append(x)
+          ABOUT={"qudurat":"the Saudi General Aptitude Test (Qudurat) by Qiyas","tahsili":"the Saudi Achievement Test (Tahsili) by Qiyas","step":"the STEP English proficiency test by Qiyas","sat":"the SAT by the College Board","ielts":"the IELTS exam","toefl":"the TOEFL iBT exam","gmat":"the GMAT graduate business school admissions test","lsat":"the LSAT law school admissions test","mcat":"the MCAT medical school admissions test","gre":"the GRE graduate admissions test","ucat":"the UCAT university clinical aptitude test","toeic":"the TOEIC English test for work","lnat":"the LNAT law admissions test","tsa":"the Thinking Skills Assessment (TSA)","gamsat":"the GAMSAT graduate medical school admissions test","qudurat-jamia":"the Saudi university-level aptitude test known as Qudurat Jamia (Qiyas)","leet":"the Korean LEET law school admission test","spi":"the SPI Japanese employment aptitude test","yds":"the YDS Turkish foreign language exam","dgs":"the DGS Turkish vertical transfer exam","tage-mage":"the TAGE MAGE French business school admissions test","tms":"the German medical studies aptitude test (TMS)"}
+          def about(k,e):
+              nm=re.sub(r"[^\x00-\x7F]+","",e["name"]).strip() or e["name"]
+              return ABOUT.get(k) or f"the {nm} exam (taken in: {', '.join(e['c'])})"
+          MODELOK=[0];FAILS=[0]
+          def pick_model():
+              global MODEL
+              try:
+                  r=requests.get("https://generativelanguage.googleapis.com/v1beta/models",headers={"x-goog-api-key":KEY},params={"pageSize":200},timeout=60)
+              except Exception as x:
+                  print("Cannot reach the Gemini API:",x);raise SystemExit(1)
+              if r.status_code!=200:
+                  print("Gemini model list failed:",r.status_code,r.text[:300].replace("\n"," "));print("Check that GEMINI_API_KEY is a valid key from aistudio.google.com/apikey");raise SystemExit(1)
+              ms=[m["name"].split("/")[-1] for m in r.json().get("models",[]) if "generateContent" in m.get("supportedGenerationMethods",[])]
+              print("Models available to this key:",", ".join(ms[:40]),flush=True)
+              want=os.environ.get("GEMINI_MODEL")
+              if want and want in ms:MODEL=want
+              else:
+                  bad=("lite","image","tts","live","audio","embedding","vision","robotics","computer","thinking")
+                  def ver(n):
+                      m=re.search(r"gemini-(\d+(?:\.\d+)?)",n);return float(m.group(1)) if m else 0
+                  fl=[n for n in ms if "flash" in n and not any(b in n for b in bad)]
+                  pool=fl or [n for n in ms if "pro" in n and not any(b in n for b in bad)] or ms
+                  if not pool:print("No model with generateContent is available for this key.");raise SystemExit(1)
+                  stable=[n for n in pool if "preview" not in n and "exp" not in n] or pool
+                  MODEL=sorted(stable,key=lambda n:(ver(n),-len(n)),reverse=True)[0]
+              MODELOK[0]=1;print("Using model:",MODEL,flush=True)
+          def gem(p):
+              if not MODELOK[0]:pick_model()
+              for i in range(4):
+                  try:
+                      r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",headers={"x-goog-api-key":KEY},json={"contents":[{"parts":[{"text":p}]}],"generationConfig":{"temperature":0.9,"responseMimeType":"application/json"}},timeout=180)
+                      if r.status_code==200:
+                          FAILS[0]=0
+                          try:return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                          except Exception as x:
+                              print("bad response:",str(x)[:100],flush=True);return None
+                      print("HTTP",r.status_code,r.text[:300].replace("\n"," "),flush=True)
+                      if r.status_code in (400,401,403,404):
+                          FAILS[0]+=1
+                          if FAILS[0]>=3:
+                              print("Stopping: repeated client errors. Check the API key, the model name and API access.");raise SystemExit(1)
+                          return None
+                  except SystemExit:raise
+                  except Exception as x:print("error",x,flush=True)
+                  time.sleep(10*(i+1))
+              FAILS[0]+=1
+              if FAILS[0]>=6:
+                  print("Stopping: Gemini keeps failing.");raise SystemExit(1)
+          r=gem('Return only this JSON: {"ok": true}')
+          if not isinstance(r,dict) or not r.get("ok"):
+              print("Gemini access check failed.");raise SystemExit(1)
+          print("Gemini access check passed.")
+
+          PY
       - name: Question banks (AI, double-checked)
         run: |
           python - <<'PY'
@@ -100,14 +178,51 @@ jobs:
           def about(k,e):
               nm=re.sub(r"[^\x00-\x7F]+","",e["name"]).strip() or e["name"]
               return ABOUT.get(k) or f"the {nm} exam (taken in: {', '.join(e['c'])})"
+          MODELOK=[0];FAILS=[0]
+          def pick_model():
+              global MODEL
+              try:
+                  r=requests.get("https://generativelanguage.googleapis.com/v1beta/models",headers={"x-goog-api-key":KEY},params={"pageSize":200},timeout=60)
+              except Exception as x:
+                  print("Cannot reach the Gemini API:",x);raise SystemExit(1)
+              if r.status_code!=200:
+                  print("Gemini model list failed:",r.status_code,r.text[:300].replace("\n"," "));print("Check that GEMINI_API_KEY is a valid key from aistudio.google.com/apikey");raise SystemExit(1)
+              ms=[m["name"].split("/")[-1] for m in r.json().get("models",[]) if "generateContent" in m.get("supportedGenerationMethods",[])]
+              print("Models available to this key:",", ".join(ms[:40]),flush=True)
+              want=os.environ.get("GEMINI_MODEL")
+              if want and want in ms:MODEL=want
+              else:
+                  bad=("lite","image","tts","live","audio","embedding","vision","robotics","computer","thinking")
+                  def ver(n):
+                      m=re.search(r"gemini-(\d+(?:\.\d+)?)",n);return float(m.group(1)) if m else 0
+                  fl=[n for n in ms if "flash" in n and not any(b in n for b in bad)]
+                  pool=fl or [n for n in ms if "pro" in n and not any(b in n for b in bad)] or ms
+                  if not pool:print("No model with generateContent is available for this key.");raise SystemExit(1)
+                  stable=[n for n in pool if "preview" not in n and "exp" not in n] or pool
+                  MODEL=sorted(stable,key=lambda n:(ver(n),-len(n)),reverse=True)[0]
+              MODELOK[0]=1;print("Using model:",MODEL,flush=True)
           def gem(p):
-              for i in range(5):
+              if not MODELOK[0]:pick_model()
+              for i in range(4):
                   try:
                       r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",headers={"x-goog-api-key":KEY},json={"contents":[{"parts":[{"text":p}]}],"generationConfig":{"temperature":0.9,"responseMimeType":"application/json"}},timeout=180)
-                      if r.status_code==200:return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-                      print("HTTP",r.status_code,flush=True)
+                      if r.status_code==200:
+                          FAILS[0]=0
+                          try:return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                          except Exception as x:
+                              print("bad response:",str(x)[:100],flush=True);return None
+                      print("HTTP",r.status_code,r.text[:300].replace("\n"," "),flush=True)
+                      if r.status_code in (400,401,403,404):
+                          FAILS[0]+=1
+                          if FAILS[0]>=3:
+                              print("Stopping: repeated client errors. Check the API key, the model name and API access.");raise SystemExit(1)
+                          return None
+                  except SystemExit:raise
                   except Exception as x:print("error",x,flush=True)
-                  time.sleep(15*(i+1))
+                  time.sleep(10*(i+1))
+              FAILS[0]+=1
+              if FAILS[0]>=6:
+                  print("Stopping: Gemini keeps failing.");raise SystemExit(1)
           PER=int(os.environ.get("QUESTIONS_PER_SECTION") or 600);BATCH=20
           BANK={"comp":("Arabic","Arabic sentence completion for the Saudi Qudurat exam: a sentence with one or two blanks marked ... and four candidate words or phrases",["القيم والأخلاق","العلوم","التاريخ","البيئة","التقنية","الاقتصاد","الصحة","اللغة"]),
           "ctx":("Arabic","Arabic contextual error for the Saudi Qudurat exam: a short sentence in which exactly one of four numbered words does not fit the context; the options are those four words and the correct option is the word that does not fit",["العلوم","التاريخ","الطبيعة","المجتمع","الاقتصاد","التعليم"]),
@@ -200,14 +315,51 @@ jobs:
           def about(k,e):
               nm=re.sub(r"[^\x00-\x7F]+","",e["name"]).strip() or e["name"]
               return ABOUT.get(k) or f"the {nm} exam (taken in: {', '.join(e['c'])})"
+          MODELOK=[0];FAILS=[0]
+          def pick_model():
+              global MODEL
+              try:
+                  r=requests.get("https://generativelanguage.googleapis.com/v1beta/models",headers={"x-goog-api-key":KEY},params={"pageSize":200},timeout=60)
+              except Exception as x:
+                  print("Cannot reach the Gemini API:",x);raise SystemExit(1)
+              if r.status_code!=200:
+                  print("Gemini model list failed:",r.status_code,r.text[:300].replace("\n"," "));print("Check that GEMINI_API_KEY is a valid key from aistudio.google.com/apikey");raise SystemExit(1)
+              ms=[m["name"].split("/")[-1] for m in r.json().get("models",[]) if "generateContent" in m.get("supportedGenerationMethods",[])]
+              print("Models available to this key:",", ".join(ms[:40]),flush=True)
+              want=os.environ.get("GEMINI_MODEL")
+              if want and want in ms:MODEL=want
+              else:
+                  bad=("lite","image","tts","live","audio","embedding","vision","robotics","computer","thinking")
+                  def ver(n):
+                      m=re.search(r"gemini-(\d+(?:\.\d+)?)",n);return float(m.group(1)) if m else 0
+                  fl=[n for n in ms if "flash" in n and not any(b in n for b in bad)]
+                  pool=fl or [n for n in ms if "pro" in n and not any(b in n for b in bad)] or ms
+                  if not pool:print("No model with generateContent is available for this key.");raise SystemExit(1)
+                  stable=[n for n in pool if "preview" not in n and "exp" not in n] or pool
+                  MODEL=sorted(stable,key=lambda n:(ver(n),-len(n)),reverse=True)[0]
+              MODELOK[0]=1;print("Using model:",MODEL,flush=True)
           def gem(p):
-              for i in range(5):
+              if not MODELOK[0]:pick_model()
+              for i in range(4):
                   try:
                       r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",headers={"x-goog-api-key":KEY},json={"contents":[{"parts":[{"text":p}]}],"generationConfig":{"temperature":0.9,"responseMimeType":"application/json"}},timeout=180)
-                      if r.status_code==200:return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-                      print("HTTP",r.status_code,flush=True)
+                      if r.status_code==200:
+                          FAILS[0]=0
+                          try:return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                          except Exception as x:
+                              print("bad response:",str(x)[:100],flush=True);return None
+                      print("HTTP",r.status_code,r.text[:300].replace("\n"," "),flush=True)
+                      if r.status_code in (400,401,403,404):
+                          FAILS[0]+=1
+                          if FAILS[0]>=3:
+                              print("Stopping: repeated client errors. Check the API key, the model name and API access.");raise SystemExit(1)
+                          return None
+                  except SystemExit:raise
                   except Exception as x:print("error",x,flush=True)
-                  time.sleep(15*(i+1))
+                  time.sleep(10*(i+1))
+              FAILS[0]+=1
+              if FAILS[0]>=6:
+                  print("Stopping: Gemini keeps failing.");raise SystemExit(1)
           BANK={"comp":("Arabic","Arabic sentence completion for the Saudi Qudurat exam: a sentence with one or two blanks marked ... and four candidate words or phrases",["القيم والأخلاق","العلوم","التاريخ","البيئة","التقنية","الاقتصاد","الصحة","اللغة"]),
           "ctx":("Arabic","Arabic contextual error for the Saudi Qudurat exam: a short sentence in which exactly one of four numbered words does not fit the context; the options are those four words and the correct option is the word that does not fit",["العلوم","التاريخ","الطبيعة","المجتمع","الاقتصاد","التعليم"]),
           "rdc":("Arabic","Arabic reading comprehension for the Saudi Qudurat exam: a 60-100 word passage placed inside the question text, followed by one question about it",["العلوم","التاريخ","البيئة","التقنية","الصحة","الاقتصاد","الثقافة"]),
@@ -263,14 +415,51 @@ jobs:
           def about(k,e):
               nm=re.sub(r"[^\x00-\x7F]+","",e["name"]).strip() or e["name"]
               return ABOUT.get(k) or f"the {nm} exam (taken in: {', '.join(e['c'])})"
+          MODELOK=[0];FAILS=[0]
+          def pick_model():
+              global MODEL
+              try:
+                  r=requests.get("https://generativelanguage.googleapis.com/v1beta/models",headers={"x-goog-api-key":KEY},params={"pageSize":200},timeout=60)
+              except Exception as x:
+                  print("Cannot reach the Gemini API:",x);raise SystemExit(1)
+              if r.status_code!=200:
+                  print("Gemini model list failed:",r.status_code,r.text[:300].replace("\n"," "));print("Check that GEMINI_API_KEY is a valid key from aistudio.google.com/apikey");raise SystemExit(1)
+              ms=[m["name"].split("/")[-1] for m in r.json().get("models",[]) if "generateContent" in m.get("supportedGenerationMethods",[])]
+              print("Models available to this key:",", ".join(ms[:40]),flush=True)
+              want=os.environ.get("GEMINI_MODEL")
+              if want and want in ms:MODEL=want
+              else:
+                  bad=("lite","image","tts","live","audio","embedding","vision","robotics","computer","thinking")
+                  def ver(n):
+                      m=re.search(r"gemini-(\d+(?:\.\d+)?)",n);return float(m.group(1)) if m else 0
+                  fl=[n for n in ms if "flash" in n and not any(b in n for b in bad)]
+                  pool=fl or [n for n in ms if "pro" in n and not any(b in n for b in bad)] or ms
+                  if not pool:print("No model with generateContent is available for this key.");raise SystemExit(1)
+                  stable=[n for n in pool if "preview" not in n and "exp" not in n] or pool
+                  MODEL=sorted(stable,key=lambda n:(ver(n),-len(n)),reverse=True)[0]
+              MODELOK[0]=1;print("Using model:",MODEL,flush=True)
           def gem(p):
-              for i in range(5):
+              if not MODELOK[0]:pick_model()
+              for i in range(4):
                   try:
                       r=requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",headers={"x-goog-api-key":KEY},json={"contents":[{"parts":[{"text":p}]}],"generationConfig":{"temperature":0.9,"responseMimeType":"application/json"}},timeout=180)
-                      if r.status_code==200:return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-                      print("HTTP",r.status_code,flush=True)
+                      if r.status_code==200:
+                          FAILS[0]=0
+                          try:return json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                          except Exception as x:
+                              print("bad response:",str(x)[:100],flush=True);return None
+                      print("HTTP",r.status_code,r.text[:300].replace("\n"," "),flush=True)
+                      if r.status_code in (400,401,403,404):
+                          FAILS[0]+=1
+                          if FAILS[0]>=3:
+                              print("Stopping: repeated client errors. Check the API key, the model name and API access.");raise SystemExit(1)
+                          return None
+                  except SystemExit:raise
                   except Exception as x:print("error",x,flush=True)
-                  time.sleep(15*(i+1))
+                  time.sleep(10*(i+1))
+              FAILS[0]+=1
+              if FAILS[0]>=6:
+                  print("Stopping: Gemini keeps failing.");raise SystemExit(1)
           import html as H
           LANGS={"ar":"Arabic","en":"English","fr":"French","de":"German","ja":"Japanese","ko":"Korean","tr":"Turkish"}
           CTA={"ar":"تدرّب مجانًا على Zenoka","en":"Practice free on Zenoka","fr":"Entraînez-vous gratuitement sur Zenoka","de":"Kostenlos auf Zenoka üben","ja":"Zenokaで無料で練習","ko":"Zenoka에서 무료로 연습","tr":"Zenoka’da ücretsiz çalış"}
