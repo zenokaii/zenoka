@@ -640,7 +640,7 @@ fetch('bank/index.json').then(r=>r.ok?r.json():{}).then(j=>{BI=j;if(CV&&CV!='tes
 setTimeout(()=>{try{if(remDue()&&typeof Notification!='undefined'&&Notification.permission=='granted'&&D.nl!=today()){new Notification('Zenoka',{body:X('حان وقت تدريبك اليومي','Time for your daily practice')});D.nl=today();sv()}}catch(e){}},1500);
 addEventListener('hashchange',()=>draw(cur()));
 (()=>{const n=(navigator.language||'en').slice(0,2);applyLook();document.documentElement.dataset.theme=D.th;setL(D.lang||(L.includes(n)?n:'en'))})();
+try{(function(){var x=document.createElement('script');x.src='books-patch.js';document.body.appendChild(x)})()}catch(e){}
 </script>
-<script src="books-patch.js"></script>
 </body>
 </html>
