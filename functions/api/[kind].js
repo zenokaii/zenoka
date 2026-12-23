@@ -25,4 +25,3 @@ export async function onRequestPost({request,env,params}){
   const r=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   return r.ok?J({ok:true,ref}):J({ok:false},502);
 }
-
